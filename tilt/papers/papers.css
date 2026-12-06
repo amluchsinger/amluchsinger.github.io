@@ -1,0 +1,377 @@
+.papers-main {
+  max-width: 1380px;
+  padding-top: clamp(24px, 4vw, 56px);
+  padding-bottom: 48px;
+}
+.papers-main p {
+  line-height: 1.53;
+  color: var(--muted);
+}
+.papers-title {
+  margin-bottom: clamp(22px, 3vw, 38px);
+}
+.papers-title h1 {
+  margin: 0 0 8px;
+  font-size: clamp(36px, 4.8vw, 66px);
+  line-height: 1.02;
+  font-weight: 670;
+}
+.papers-title p {
+  margin: 0;
+  max-width: 70ch;
+}
+.paper-section,
+.paper-card {
+  scroll-margin-top: 16px;
+}
+.paper-heading,
+.view-title,
+.gate-sequence,
+.paper-links,
+.board-links,
+.gate-options,
+.gate-actions,
+.bits {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.paper-heading,
+.view-title {
+  justify-content: space-between;
+}
+.paper-heading h2,
+.paper-card h2 {
+  margin: 4px 0 0;
+  font-size: clamp(23px, 2.6vw, 34px);
+  font-weight: 650;
+}
+.venue,
+.view-title span,
+.gate-sequence > span {
+  font: 600 0.74rem var(--mono);
+  letter-spacing: 0.045em;
+  color: #536c63;
+}
+.paper-heading a,
+.paper-links a,
+#editGate,
+.board-links a {
+  font-size: 0.89rem;
+  font-weight: 640;
+}
+.paper-summary {
+  max-width: 94ch;
+  margin: 10px 0 17px;
+}
+.gate-instrument,
+.paper-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+.gate-instrument {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(235px, 0.8fr);
+}
+.gate-view {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #f5f8f2;
+}
+.view-title {
+  border-bottom: 1px solid var(--line);
+  background: #fcfdf9;
+  padding: 13px 16px;
+}
+.view-title h3 {
+  margin: 0;
+  font-size: 1.07rem;
+  font-weight: 650;
+}
+.gate-display {
+  flex: 1;
+  min-height: 190px;
+  position: relative;
+  background: #e9eeea;
+}
+.gate-display canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  display: block;
+}
+.gate-sequence {
+  padding: 10px 16px;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+}
+#clock {
+  display: flex;
+  list-style: none;
+  gap: 3px;
+  padding: 0;
+  margin: 0;
+}
+#clock li {
+  font: 600 0.8rem var(--mono);
+  color: #53665f;
+  border: 1px solid #d1ddd4;
+  background: #fff;
+  border-radius: 4px;
+  min-width: 25px;
+  text-align: center;
+  padding: 3px;
+}
+#clock li.done {
+  background: #ddf0e5;
+  color: var(--green);
+}
+#clock li[aria-current='step'] {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+.gate-panel {
+  border-left: 1px solid var(--line);
+  padding: 15px clamp(13px, 2vw, 23px);
+  min-width: 0;
+}
+.gate-panel fieldset {
+  border: 0;
+  margin: 0 0 12px;
+  padding: 0;
+}
+.gate-panel legend,
+.results span {
+  font-size: 0.78rem;
+  color: #466059;
+  font-weight: 650;
+  margin-bottom: 5px;
+}
+.gate-options button,
+.bits button {
+  border: 1px solid #bccfc3;
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.89rem;
+  border-radius: 6px;
+  min-height: 32px;
+  font-weight: 620;
+  padding: 4px 10px;
+}
+.gate-options button[aria-pressed='true'],
+.bits button[aria-pressed='true'] {
+  background: #e1f2e7;
+  border-color: #6daf95;
+  color: #005c4e;
+}
+.bits {
+  gap: 5px;
+}
+.bits button {
+  flex: 1;
+  padding: 5px;
+  max-width: 57px;
+  font-size: 1rem;
+}
+.bits small {
+  display: block;
+  color: #536960;
+  font: 500 0.68rem var(--mono);
+  margin-bottom: 1px;
+}
+.results {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--line);
+  padding-top: 11px;
+  gap: 8px;
+}
+.results span,
+.results strong {
+  display: block;
+}
+.results strong {
+  font: 650 1.18rem var(--head);
+}
+#observed[data-complete='true'] {
+  color: var(--green);
+}
+#gateMessage {
+  font-size: 0.83rem;
+  min-height: 1.2em;
+  margin: 5px 0 12px;
+}
+.gate-actions {
+  margin-bottom: 11px;
+}
+.gate-actions .btn {
+  font-size: 0.82rem;
+  min-height: 32px;
+  padding: 6px 9px;
+}
+.gate-panel > a {
+  display: inline-block;
+}
+.gate-display #portLabels {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+.port-tag {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  border: 1px solid #acc2b5;
+  border-radius: 4px;
+  font: 650 0.7rem var(--mono);
+  color: #254b3b;
+  padding: 2px 4px;
+  white-space: nowrap;
+}
+.port-tag.selected {
+  background: var(--green);
+  color: #fff;
+  border-color: var(--green);
+}
+.soda-papers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-top: 24px;
+}
+.paper-card {
+  padding: clamp(16px, 2.2vw, 28px);
+}
+.paper-card h2 {
+  font-size: clamp(21px, 2.1vw, 29px);
+  line-height: 1.12;
+  margin-bottom: 8px;
+}
+.paper-card p {
+  font-size: 0.95rem;
+  margin: 0 0 14px;
+}
+.board-links {
+  gap: 6px;
+  align-items: stretch;
+}
+.board-links a {
+  border: 1px solid #bfd5c7;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: #f3f7f1;
+  text-decoration: none;
+  font-size: 0.82rem;
+}
+.paper-links {
+  gap: 14px;
+  margin-top: 14px;
+}
+.paper-links a {
+  font-size: 0.84rem;
+}
+@media (max-width: 810px) {
+  .gate-instrument {
+    grid-template-columns: minmax(0, 1.2fr) minmax(225px, 0.8fr);
+  }
+  .port-tag {
+    font-size: 0.62rem;
+  }
+  .soda-papers {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 650px) {
+  .gate-instrument {
+    grid-template-columns: 1fr;
+  }
+  .gate-panel {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .gate-display {
+    height: 178px;
+    min-height: 170px;
+  }
+  .papers-title {
+    margin-bottom: 23px;
+  }
+  .gate-panel {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .gate-actions {
+    margin-bottom: 8px;
+  }
+  .paper-heading {
+    align-items: start;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .paper-summary {
+    font-size: 0.9rem;
+  }
+  .paper-section {
+    scroll-margin-top: 8px;
+  }
+  .soda-papers {
+    gap: 10px;
+    margin-top: 16px;
+  }
+}
+
+.gate-attribution {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.gate-attribution summary {
+  cursor: pointer;
+}
+.gate-attribution p {
+  margin: 4px 0;
+  max-width: 100ch;
+}
+.port-tag {
+  padding: 1px 2px;
+}
+.bits button[aria-pressed='true'] {
+  background: #fff2dc;
+  color: #72480c;
+  border-color: #d7ae6e;
+}
+.bits button[aria-pressed='false'] {
+  background: #e5f6f5;
+  color: #205c5d;
+  border-color: #97c9c5;
+}
+
+.address-choice {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 8px 0 9px;
+}
+.address-choice label {
+  font: 600 0.8rem var(--sans);
+  color: var(--muted);
+}
+.address-choice select {
+  padding: 3px 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 0.9rem;
+  background: #fff;
+}
+.address-choice output {
+  font: 0.83rem var(--mono);
+  color: var(--ink);
+  letter-spacing: 0.08em;
+}

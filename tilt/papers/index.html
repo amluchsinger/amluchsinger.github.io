@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#007866" />
+    <title>Earlier tilt constructions · Tilt Lab</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="papers.css" />
+  </head>
+  <body>
+    <header data-nav="papers"></header>
+    <main class="wrap papers-main">
+      <div class="papers-title">
+        <h1>Earlier tilt constructions</h1>
+        <p>
+          Run a published Boolean gate, explore its geometry, or open a verification board from an earlier
+          paper.
+        </p>
+      </div>
+      <section id="itcs-2026" aria-labelledby="itcsTitle" class="paper-section">
+        <div class="paper-heading">
+          <div>
+            <span class="venue">ITCS 2026 · Figure 23</span>
+            <h2 id="itcsTitle">Boolean gates under fixed rotations</h2>
+          </div>
+          <a href="https://doi.org/10.4230/LIPIcs.ITCS.2026.14" target="_blank" rel="noopener"
+            >Read the paper ↗</a
+          >
+        </div>
+        <p class="paper-summary">
+          In <cite>General Computation Using Slidable Tiles with Deterministic Global Forces</cite>, a
+          tile enters one of two lanes for each input bit. These reconstructions of the five-input AND,
+          OR, and majority gates use the same five tilts. One tile exits through the true or false lane.
+          The other four collect in the waste chamber.
+        </p>
+        <div class="gate-instrument">
+          <div class="gate-view">
+            <div class="view-title">
+              <h3 id="gateName">Majority gate</h3>
+              <span id="stepInfo">0 / 5 tilts</span>
+            </div>
+            <div class="gate-display">
+              <canvas id="gateCanvas" aria-label="Live board for the selected five-input gate"></canvas>
+              <div id="portLabels" aria-hidden="true"></div>
+            </div>
+            <div class="gate-sequence">
+              <span>Sequence</span>
+              <ol id="clock" aria-label="Rotation sequence"></ol>
+            </div>
+          </div>
+          <div class="gate-panel">
+            <fieldset>
+              <legend>Gate</legend>
+              <div id="gateKinds" class="gate-options">
+                <button data-kind="and" type="button">AND</button
+                ><button data-kind="or" type="button">OR</button
+                ><button data-kind="majority" type="button">Majority</button>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Input bits</legend>
+              <div id="bitInputs" class="bits"></div>
+            </fieldset>
+            <div class="results" aria-live="polite">
+              <div><span>Predicted</span><strong id="predicted">True</strong></div>
+              <div><span>Observed exit</span><strong id="observed">Pending</strong></div>
+            </div>
+            <p id="gateMessage" aria-live="polite"></p>
+            <div class="gate-actions">
+              <button class="btn primary" id="runGate" type="button">Run gate</button
+              ><button class="btn" id="stepGate" type="button">Next tilt</button
+              ><button class="btn" id="resetGate" type="button">Reset</button>
+            </div>
+            <a id="editGate" href="../editor/?gate=majority&amp;inputs=10110"
+              >Open input board in editor →</a
+            >
+          </div>
+        </div>
+        <details class="gate-attribution">
+          <summary>Figure source and reconstruction</summary>
+          <p>
+            Board geometry transcribed from Figure 23(a–c) by Alberto Avila-Jimenez, David Barreda,
+            Sarah-Laurie Evans, Austin Luchsinger, Aiden Massie, Robert Schweller, Evan Tomai, and Tim
+            Wylie. Tile colors are adapted.
+            <a
+              href="https://drops.dagstuhl.de/storage/00lipics/lipics-vol362-itcs2026/LIPIcs.ITCS.2026.14/LIPIcs.ITCS.2026.14.pdf#page=22"
+              target="_blank"
+              rel="noopener"
+              >Published figure ↗</a
+            >
+            ·
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener"
+              >CC BY 4.0 ↗</a
+            >
+          </p>
+        </details>
+      </section>
+      <div class="soda-papers">
+        <section class="paper-card" id="soda-2020">
+          <span class="venue">SODA 2020</span>
+          <h2>Hierarchical shape construction</h2>
+          <p>
+            <cite
+              >Hierarchical Shape Construction and Complexity for Slidable Polyominoes under Uniform
+              External Forces</cite
+            >
+            builds larger shapes by joining previously assembled pieces. The authors’ walkthrough follows
+            a strict level-two construction and a relocation reduction.
+          </p>
+          <p>
+            The Figure 8 reconstruction places a square in each of four address tunnels. Choose a two-bit
+            address to load its nine-tilt program in the editor. The matching square exits while the other
+            three stay in their tunnels.
+          </p>
+          <div class="address-choice">
+            <label for="address">Tunnel address</label
+            ><select id="address">
+              <option>00</option>
+              <option selected>01</option>
+              <option>10</option>
+              <option>11</option></select
+            ><output id="addressProgram" for="address"></output>
+          </div>
+          <div class="board-links">
+            <a id="editTunnels" href="../editor/?address=01">Open address tunnels in editor →</a>
+          </div>
+          <div class="paper-links">
+            <a href="https://doi.org/10.1137/1.9781611975994.160" target="_blank" rel="noopener"
+              >Read the paper ↗</a
+            ><a
+              href="https://asarg.hackresearch.com/main/2020/08/04/hierarchical-shape-construction-and-complexity-for-slidable-polyominos-under-uniform-external-forces/"
+              target="_blank"
+              rel="noopener"
+              >Author demonstrations ↗</a
+            >
+          </div>
+        </section>
+        <section class="paper-card" id="soda-2019">
+          <span class="venue">SODA 2019</span>
+          <h2>Universal constructors and motion planning</h2>
+          <p>
+            <cite>Full Tilt: Universal Constructors for General Shapes with Uniform External Forces</cite>
+            programs a fixed board with a sequence of tilts to build different shapes and patterns. Open
+            the authors’ archived XML boards for the paper’s motion-planning gadgets.
+          </p>
+          <p>
+            The reconfiguration board includes a locally verified 17-tilt route. It moves the blue
+            square’s upper-left cell from (29, 3) to (26, 50) at the south port.
+          </p>
+          <div class="board-links">
+            <a href="../editor/?example=relocation">Relocation board →</a
+            ><a href="../editor/?example=reconfiguration">Reconfiguration board →</a>
+          </div>
+          <div class="paper-links">
+            <a href="https://doi.org/10.1137/1.9781611975482.167" target="_blank" rel="noopener"
+              >Read the paper ↗</a
+            ><a
+              href="https://asarg.hackresearch.com/main/2018/09/28/full-tilt-universal-constructors-for-general-shapes-with-uniform-external-forces/"
+              target="_blank"
+              rel="noopener"
+              >Author demonstrations ↗</a
+            >
+          </div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="../js/nav.js"></script>
+    <script type="module" src="./papers.js"></script>
+  </body>
+</html>

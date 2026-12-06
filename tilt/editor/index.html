@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#007866" />
+    <title>Board editor · Tilt Lab</title>
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="./editor.css" />
+  </head>
+  <body class="editor-page">
+    <header data-nav="editor"></header>
+    <main class="editor-main">
+      <div class="editor-intro">
+        <div>
+          <h1>Board editor</h1>
+          <p>Draw a workspace, place tiles, and run a tilt sequence.</p>
+        </div>
+        <div class="document-actions">
+          <button id="openXml" type="button">Open XML</button>
+          <div class="export-menu">
+            <button id="exportToggle" type="button" aria-expanded="false" aria-controls="exportItems">
+              Export <span aria-hidden="true">⌄</span>
+            </button>
+            <div id="exportItems" hidden>
+              <button id="downloadXml" type="button">Board XML</button
+              ><button id="downloadSvg" type="button">Board SVG</button>
+            </div>
+          </div>
+          <button id="saveLocal" type="button" class="solid">Save locally</button>
+        </div>
+      </div>
+      <input id="xmlFile" type="file" accept=".xml,text/xml,application/xml" hidden />
+      <div class="studio">
+        <aside class="editor-sidebar" aria-label="Board and tiles">
+          <details open class="side-card">
+            <summary>Board</summary>
+            <label for="boardName">Name</label
+            ><input id="boardName" maxlength="120" value="Untitled board" autocomplete="off" />
+            <div class="dimensions">
+              <label>Columns<input id="boardWidth" type="number" min="1" step="1" value="20" /></label
+              ><label>Rows<input id="boardHeight" type="number" min="1" step="1" value="14" /></label>
+            </div>
+            <div class="row">
+              <button id="resize" type="button">Resize</button
+              ><button id="newBoard" type="button">New board</button>
+            </div>
+            <label for="examples">Open a board</label>
+            <div class="select-row">
+              <select id="examples">
+                <option value="">Choose a board…</option></select
+              ><button id="loadExample" type="button">Open</button>
+            </div>
+          </details>
+          <details class="side-card">
+            <summary>Board rules</summary>
+            <label for="boundary">Board edges</label
+            ><select id="boundary">
+              <option value="closed">Closed walls</option>
+              <option value="open">Open exits</option>
+            </select>
+            <label for="bondMode">Bonding</label
+            ><select id="bondMode">
+              <option value="step">After each step</option>
+              <option value="tilt">At end of tilt</option>
+            </select>
+            <label for="temperature">Bond threshold</label
+            ><input id="temperature" type="number" step="1" min="1" value="1" />
+            <div id="strengths"></div>
+            <label class="inline-label"
+              ><input id="nativeDrain" type="checkbox" /> Drain edge tiles after a tilt</label
+            >
+          </details>
+          <details open class="side-card">
+            <summary>Tile palette</summary>
+            <div id="palette" aria-label="Tile types"></div>
+            <div class="palette-actions">
+              <button id="addType" type="button">+ Add type</button
+              ><button id="editType" type="button">Edit type</button>
+            </div>
+            <div id="groupControls">
+              <label class="inline-label"
+                ><input id="rigidGroup" type="checkbox" /> Build a rigid piece</label
+              >
+              <p id="groupHint" class="hint">Paint adjacent tiles, then finish the piece.</p>
+              <button id="finishGroup" type="button" hidden>Finish piece</button>
+            </div>
+          </details>
+        </aside>
+        <section class="studio-content" aria-label="Editor workspace">
+          <div class="canvas-card">
+            <div class="canvas-toolbar">
+              <div class="paint-tools" role="group" aria-label="Board tool">
+                <button type="button" data-tool="wall" aria-pressed="true" title="Draw a wall (W)">
+                  <span class="tool-icon wall-icon" aria-hidden="true"></span>Wall
+                </button>
+                <button type="button" data-tool="tile" aria-pressed="false" title="Place a tile (T)">
+                  <span class="tool-icon tile-icon" aria-hidden="true"></span>Tile
+                </button>
+                <button
+                  type="button"
+                  data-tool="erase"
+                  aria-pressed="false"
+                  title="Erase a wall or piece (E)"
+                >
+                  <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="m3 12 8-8 5 5-8 8H6l-3-3zM8 8l5 5M8 17h9" /></svg
+                  >Erase
+                </button>
+                <button type="button" data-tool="pan" aria-pressed="false" title="Pan the board (H)">
+                  <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M10 2v16M2 10h16M7 5l3-3 3 3M7 15l3 3 3-3M5 7l-3 3 3 3M15 7l3 3-3 3" /></svg
+                  >Pan
+                </button>
+              </div>
+              <div class="viewport-tools" role="group" aria-label="Board view">
+                <button id="zoomOut" type="button" title="Zoom out" aria-label="Zoom out">−</button
+                ><button id="fit" type="button" title="Fit entire board">Fit</button
+                ><button id="zoomIn" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+              </div>
+            </div>
+            <div class="canvas-wrap" id="canvasWrap">
+              <canvas
+                id="boardCanvas"
+                tabindex="0"
+                aria-label="Interactive tilt board. Arrow keys run tilts. Use the board tool buttons to edit."
+              ></canvas>
+            </div>
+            <div class="canvas-status">
+              <span id="boardStats">20 × 14 board</span
+              ><a id="boardSource" hidden target="_blank" rel="noopener noreferrer">Board source ↗</a
+              ><select id="regions" hidden aria-label="Focus on board region"></select
+              ><span id="coordinate">Cell —</span>
+            </div>
+          </div>
+          <section class="sim-card" aria-labelledby="simTitle">
+            <div class="sim-heading">
+              <h2 id="simTitle">Simulation</h2>
+              <div class="history-tools">
+                <button id="undo" type="button" title="Undo last edit or simulation action">Undo</button
+                ><button id="reset" type="button" title="Restore the board before simulation">
+                  Reset run
+                </button>
+              </div>
+            </div>
+            <div class="sim-body">
+              <div class="manual-panel">
+                <label for="moveMode">Directional controls</label
+                ><select id="moveMode">
+                  <option value="tilt">Full tilt</option>
+                  <option value="step">Single step</option>
+                </select>
+                <div class="directions" role="group" aria-label="Direction">
+                  <button type="button" data-dir="U" title="Up" aria-label="Up">↑</button
+                  ><button type="button" data-dir="R" title="Right" aria-label="Right">→</button
+                  ><button type="button" data-dir="D" title="Down" aria-label="Down">↓</button
+                  ><button type="button" data-dir="L" title="Left" aria-label="Left">←</button>
+                </div>
+              </div>
+              <div class="sequence-panel">
+                <label for="sequence">Tilt sequence</label>
+                <div class="sequence-fields">
+                  <input
+                    id="sequence"
+                    value="URDL"
+                    spellcheck="false"
+                    autocapitalize="characters"
+                    aria-label="Sequence of U, R, D, L"
+                  /><label
+                    >Repeats<input id="repeat" type="number" min="1" max="10000" value="1"
+                  /></label>
+                </div>
+                <div class="row">
+                  <button id="run" type="button" class="solid">Run sequence</button
+                  ><button id="pause" type="button" disabled>Pause</button
+                  ><span id="progress" class="hint"></span>
+                </div>
+              </div>
+            </div>
+          </section>
+          <p id="status" class="editor-message" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+    </main>
+    <dialog id="typeDialog">
+      <form id="typeForm">
+        <div class="dialog-head">
+          <h2 id="typeTitle">Add tile type</h2>
+          <button id="closeType" type="button" aria-label="Close dialog">×</button>
+        </div>
+        <label for="typeName">Name</label><input id="typeName" required maxlength="80" />
+        <label for="typeColor">Color</label><input id="typeColor" type="color" value="#28856d" />
+        <fieldset>
+          <legend>Edge glues</legend>
+          <p class="hint">
+            Use matching labels for edges that should bond. Leave an edge empty to make it inert.
+          </p>
+          <div class="glue-grid">
+            <label>North<input id="glueN" maxlength="80" /></label
+            ><label>East<input id="glueE" maxlength="80" /></label
+            ><label>South<input id="glueS" maxlength="80" /></label
+            ><label>West<input id="glueW" maxlength="80" /></label>
+          </div>
+        </fieldset>
+        <div class="dialog-actions">
+          <button id="cancelType" type="button">Cancel</button
+          ><button type="submit" class="solid">Save type</button>
+        </div>
+      </form>
+    </dialog>
+    <script type="module" src="../js/nav.js"></script>
+    <script type="module" src="../js/editor.js"></script>
+  </body>
+</html>

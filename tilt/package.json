@@ -1,0 +1,11 @@
+{
+  "name": "tilt-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.mjs",
+    "verify:factories": "node scripts/verify-factories.mjs",
+    "verify:column-hoppers": "node scripts/verify-factories.mjs --column-hoppers"
+  }
+}

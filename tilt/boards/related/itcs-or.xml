@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TileConfiguration>
+<BoardSize width="42" height="15" />
+<GlueFunction>
+</GlueFunction>
+<PreviewTiles>
+<PrevTile><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></PrevTile>
+<PrevTile workbenchType="true" workbenchName="True input"><Color>f48a22</Color><NorthGlue>None</NorthGlue><EastGlue>None</EastGlue><SouthGlue>None</SouthGlue><WestGlue>None</WestGlue><Concrete>False</Concrete><Label>True input</Label></PrevTile>
+<PrevTile workbenchType="false" workbenchName="False input"><Color>08aeb3</Color><NorthGlue>None</NorthGlue><EastGlue>None</EastGlue><SouthGlue>None</SouthGlue><WestGlue>None</WestGlue><Concrete>False</Concrete><Label>False input</Label></PrevTile>
+</PreviewTiles>
+<TileData>
+<Tile><Location x="0" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="2" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="4" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="20" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="21" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="22" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="23" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="24" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="25" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="26" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="27" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="28" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="29" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="30" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="31" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="32" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="33" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="34" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="35" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="36" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="37" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="38" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="39" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="40" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="41" y="0" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="0" y="1" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="2" y="1" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="4" y="1" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="5" y="1" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="6" y="1" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="7" y="1" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="8" y="1" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="9" y="1" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="10" y="1" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="11" y="1" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="12" y="1" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="13" y="1" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="14" y="1" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="15" y="1" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="16" y="1" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="17" y="1" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="18" y="1" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="19" y="1" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="20" y="1" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="41" y="1" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="0" y="2" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="2" y="2" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="4" y="2" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="20" y="2" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="21" y="2" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="22" y="2" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="23" y="2" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="24" y="2" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="37" y="2" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="38" y="2" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="39" y="2" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="40" y="2" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="41" y="2" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="0" y="3" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="2" y="3" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="4" y="3" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="40" y="3" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="0" y="4" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="2" y="4" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="4" y="4" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="7" y="4" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="11" y="4" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="15" y="4" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="19" y="4" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="23" y="4" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="40" y="4" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="0" y="5" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="2" y="5" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="4" y="5" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="37" y="5" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="40" y="5" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="0" y="6" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="2" y="6" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="4" y="6" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="5" y="6" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="9" y="6" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="13" y="6" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="17" y="6" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="21" y="6" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="31" y="6" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="37" y="6" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="40" y="6" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="0" y="7" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="2" y="7" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="4" y="7" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="30" y="7" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="33" y="7" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="35" y="7" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="40" y="7" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="0" y="8" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="2" y="8" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="4" y="8" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="24" y="8" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="30" y="8" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="40" y="8" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="0" y="9" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="2" y="9" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="4" y="9" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="26" y="9" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="28" y="9" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="40" y="9" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="0" y="10" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="2" y="10" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="40" y="10" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="0" y="11" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="40" y="11" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="0" y="12" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="1" y="12" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="2" y="12" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="3" y="12" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="4" y="12" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="24" y="12" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="25" y="12" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="26" y="12" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="27" y="12" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="28" y="12" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="29" y="12" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="30" y="12" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="31" y="12" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="32" y="12" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="33" y="12" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="34" y="12" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="35" y="12" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="36" y="12" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="37" y="12" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="38" y="12" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="39" y="12" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="40" y="12" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="4" y="13" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="6" y="13" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="8" y="13" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="10" y="13" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="12" y="13" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="14" y="13" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="16" y="13" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="18" y="13" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="20" y="13" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="22" y="13" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="24" y="13" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="34" y="7" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="36" y="7" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="25" y="9" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="27" y="9" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="33" y="10" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="30" y="11" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile><Location x="32" y="11" /><Color>686868</Color><NorthGlue>0</NorthGlue><EastGlue>0</EastGlue><SouthGlue>0</SouthGlue><WestGlue>0</WestGlue><Concrete>True</Concrete><Label>0</Label></Tile>
+<Tile workbenchType="true" workbenchName="True input" workbenchPiece="0"><Location x="5" y="13" /><Color>f48a22</Color><NorthGlue>None</NorthGlue><EastGlue>None</EastGlue><SouthGlue>None</SouthGlue><WestGlue>None</WestGlue><Concrete>False</Concrete><Label>True input</Label></Tile>
+<Tile workbenchType="false" workbenchName="False input" workbenchPiece="1"><Location x="11" y="13" /><Color>08aeb3</Color><NorthGlue>None</NorthGlue><EastGlue>None</EastGlue><SouthGlue>None</SouthGlue><WestGlue>None</WestGlue><Concrete>False</Concrete><Label>False input</Label></Tile>
+<Tile workbenchType="true" workbenchName="True input" workbenchPiece="2"><Location x="13" y="13" /><Color>f48a22</Color><NorthGlue>None</NorthGlue><EastGlue>None</EastGlue><SouthGlue>None</SouthGlue><WestGlue>None</WestGlue><Concrete>False</Concrete><Label>True input</Label></Tile>
+<Tile workbenchType="true" workbenchName="True input" workbenchPiece="3"><Location x="17" y="13" /><Color>f48a22</Color><NorthGlue>None</NorthGlue><EastGlue>None</EastGlue><SouthGlue>None</SouthGlue><WestGlue>None</WestGlue><Concrete>False</Concrete><Label>True input</Label></Tile>
+<Tile workbenchType="false" workbenchName="False input" workbenchPiece="4"><Location x="23" y="13" /><Color>08aeb3</Color><NorthGlue>None</NorthGlue><EastGlue>None</EastGlue><SouthGlue>None</SouthGlue><WestGlue>None</WestGlue><Concrete>False</Concrete><Label>False input</Label></Tile>
+</TileData>
+<Commands>
+</Commands>
+<Workbench version="1">
+<Metadata>{&quot;name&quot;:&quot;Five-input OR gate&quot;,&quot;boundary&quot;:&quot;open&quot;,&quot;bondMode&quot;:&quot;step&quot;,&quot;nativeBorderDrain&quot;:false,&quot;temperature&quot;:1,&quot;source&quot;:&quot;https://doi.org/10.4230/LIPIcs.ITCS.2026.14&quot;,&quot;figure&quot;:&quot;23b&quot;,&quot;attribution&quot;:&quot;Alberto Avila-Jimenez, David Barreda, Sarah-Laurie Evans, Austin Luchsinger, Aiden Massie, Robert Schweller, Evan Tomai, and Tim Wylie. General Computation Using Slidable Tiles with Deterministic Global Forces, ITCS 2026, Figure 23. Grid transcribed into native tiles; colors adapted. CC BY 4.0, https://creativecommons.org/licenses/by/4.0/&quot;,&quot;outputs&quot;:[{&quot;name&quot;:&quot;True&quot;,&quot;side&quot;:&quot;N&quot;,&quot;min&quot;:1,&quot;max&quot;:1},{&quot;name&quot;:&quot;False&quot;,&quot;side&quot;:&quot;N&quot;,&quot;min&quot;:3,&quot;max&quot;:3}],&quot;activateOnLoad&quot;:true}</Metadata>
+<Types>[{&quot;id&quot;:&quot;true&quot;,&quot;name&quot;:&quot;True input&quot;,&quot;color&quot;:&quot;#f48a22&quot;,&quot;glues&quot;:[&quot;&quot;,&quot;&quot;,&quot;&quot;,&quot;&quot;]},{&quot;id&quot;:&quot;false&quot;,&quot;name&quot;:&quot;False input&quot;,&quot;color&quot;:&quot;#08aeb3&quot;,&quot;glues&quot;:[&quot;&quot;,&quot;&quot;,&quot;&quot;,&quot;&quot;]}]</Types>
+<Groups>[{},{},{},{},{}]</Groups>
+<CellMetadata>{}</CellMetadata>
+</Workbench>
+</TileConfiguration>

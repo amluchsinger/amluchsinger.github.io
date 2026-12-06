@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Tilt Lab · Full-tilt simulator</title>
+    <meta
+      name="description"
+      content="A browser-based workbench for the full-tilt model, with a board editor and executable shape factories."
+    />
+    <link rel="icon" href="favicon.svg" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header data-nav="home"></header>
+    <main class="wrap">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="micro">Algorithmic Self-Assembly Research Group</p>
+          <h1>The Tilt<br /><span>workbench.</span></h1>
+          <p>
+            Give every piece on a board the same tilt. Build a workspace, watch tiles move and bond, or
+            run the shape factories from the paper.
+          </p>
+          <div class="actions">
+            <a class="btn primary" href="factories/">Explore the factories</a
+            ><a class="btn" href="editor/">Open board editor</a>
+          </div>
+        </div>
+        <div class="instrument">
+          <div class="instrument-title">
+            <strong><i class="light"></i> Try a full tilt</strong
+            ><small id="hero-status">15 × 10 grid</small>
+          </div>
+          <canvas
+            aria-label="Interactive example board. Use the direction buttons below or arrow keys to tilt it."
+            tabindex="0"
+            id="demo-board"
+            class="hero-board"
+          ></canvas>
+          <div class="instrument-controls">
+            <span class="micro">Tilt</span
+            ><button data-dir="U" aria-label="Tilt up" class="direction-button">↑</button
+            ><button data-dir="R" aria-label="Tilt right" class="direction-button">→</button
+            ><button data-dir="D" aria-label="Tilt down" class="direction-button">↓</button
+            ><button data-dir="L" aria-label="Tilt left" class="direction-button">←</button
+            ><button id="demo-reset" class="reset-demo">Reset</button>
+          </div>
+        </div>
+      </section>
+      <section class="library-section">
+        <div class="section-head">
+          <h2>Factory constructions</h2>
+          <p>Choose a construction to inspect a live run.</p>
+        </div>
+        <div class="construction-cards">
+          <a class="construction-card" href="factories/?factory=drop-2x2"
+            ><div class="card-drawing" data-art="drop"></div>
+            <div class="card-content">
+              <span class="micro">Section 3 · Theorem 1</span>
+              <h3>Drop-shape factory</h3>
+              <p>Choose one to four constructor stages and program the line to build a target shape.</p>
+            </div></a
+          >
+          <a class="construction-card" href="factories/?factory=horizon-4x4"
+            ><div class="card-drawing" data-art="horizon"></div>
+            <div class="card-content">
+              <span class="micro">Appendix B · Theorem 5</span>
+              <h3>Horizon replicator</h3>
+              <p>Choose the column heights and watch the factory read the template.</p>
+            </div></a
+          >
+          <a class="construction-card" href="factories/?factory=column-3x3"
+            ><div class="card-drawing" data-art="column"></div>
+            <div class="card-content">
+              <span class="micro">Section 4 · Figure 13c</span>
+              <h3>Column assembly</h3>
+              <p>Follow prepared columns and their returning spacers through the output module.</p>
+            </div></a
+          >
+        </div>
+      </section>
+      <section class="library-section">
+        <div class="section-head">
+          <h2>Tilt research</h2>
+          <a href="papers/" class="btn">Explore paper companions</a>
+        </div>
+        <ul class="research-list">
+          <li>
+            <a href="https://arxiv.org/abs/1907.06741"
+              ><span>SODA 2019</span
+              ><b>Full Tilt: Universal Constructors for General Shapes with Uniform External Forces</b></a
+            >
+          </li>
+          <li>
+            <a href="https://epubs.siam.org/doi/10.1137/1.9781611975994.160"
+              ><span>SODA 2020</span
+              ><b
+                >Hierarchical Shape Construction and Complexity for Slidable Polyominoes under Uniform
+                External Forces</b
+              ></a
+            >
+          </li>
+          <li>
+            <a href="https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ITCS.2026.14"
+              ><span>ITCS 2026</span
+              ><b>General Computation Using Slidable Tiles with Deterministic Global Forces</b></a
+            >
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>Tilt Lab · University of Texas Rio Grande Valley</span
+        ><a href="https://github.com/asarg/TumbleTiles">Original TumbleTiles software</a>
+      </div>
+    </footer>
+    <script type="module" src="js/nav.js"></script>
+    <script type="module" src="js/home.js"></script>
+  </body>
+</html>
