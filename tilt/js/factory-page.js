@@ -248,6 +248,7 @@ function setButtons() {
   ])
     $(id).disabled = busy || !run;
   if (!busy && run) {
+    text('play', run.t === def.sequence.length ? 'Replay' : playing ? 'Pause' : 'Play');
     $('back').disabled = run.t === 0;
     $('step').disabled = run.t === def.sequence.length;
     $('next').disabled = run.t === def.sequence.length;
@@ -407,6 +408,8 @@ async function seek(target, untilProduct = false) {
       run.advance();
       if (untilProduct && run.products.length > count) break;
       if (performance.now() - start > 30) {
+        $('scrub').value = run.t;
+        text('counter', 'Simulating tilt ' + run.t + ' of ' + target);
         await yieldFrame();
         if (mine !== work || rv !== version) return false;
         start = performance.now();
