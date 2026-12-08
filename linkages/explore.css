@@ -1,0 +1,33 @@
+.xp-dialog{width:min(640px,calc(100% - 22px));max-height:88dvh;overflow:auto;border:1px solid #c7cfc4;border-radius:16px;background:var(--white,#fffefa);color:#263b30;font:14px/1.5 var(--sans,system-ui);padding:0;box-shadow:0 24px 100px #142d2847}
+.xp-dialog::backdrop{background:#182e2499}
+.xp-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:21px 24px 16px}
+.xp-head h2{font:500 30px/1.15 var(--display,Georgia);margin:3px 0 0;overflow-wrap:anywhere}
+.xp-close{background:white;border:1px solid #c9d3c5;width:34px;height:34px;border-radius:50%;font-size:24px;line-height:1;flex:none}
+.xp-label{font:600 11px/1.45 var(--sans,system-ui);letter-spacing:.06em;text-transform:uppercase;color:#57715e}
+.xp-tabs{display:flex;gap:4px;margin:0 24px;border-bottom:1px solid #d3dcd1}
+.xp-tabs .button{border:0;border-radius:0;background:transparent;color:#647168;padding:10px 12px}
+.xp-tabs .selected{border-bottom:2px solid #396b48;color:#254a31}
+.xp-body{padding:16px 24px 22px}.xp-dialog p{line-height:1.55;margin:8px 0 14px}
+.xp-subheading,.xp-row,.xp-end,.xp-links{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.xp-subheading{justify-content:space-between}
+.xp-subheading span,.xp-muted,.xp-step span{font-size:12px;color:#58675b}.xp-preview,.xp-edit{background:#f4f6ef;border:1px solid #d4ddcf;border-radius:10px;overflow:hidden}
+.xp-drawing{display:block;width:100%;height:auto;max-height:235px;background-color:#f8faf2;background-image:radial-gradient(#cdd7c8 .8px,transparent .8px);background-size:13px 13px}
+.xp-caption{padding:9px 12px;border-top:1px solid #d4ddcf;font-size:13px}
+.xp-step{justify-content:space-between;margin:11px 0}.xp-dialog details{margin:13px 0;color:#4c6252}.xp-dialog summary{cursor:pointer}
+.xp-end{justify-content:flex-end;margin-top:14px}.xp-dialog .xp-primary{color:white;border:1px solid #284b35;background:#315a40}
+.xp-edit{padding:13px}.xp-inputs{display:flex;align-items:flex-end;gap:7px;flex-wrap:wrap}.xp-inputs label{flex:1;min-width:85px;display:grid;gap:3px;color:#4b6050;font-size:12px}.xp-inputs select{padding:7px 5px;border:1px solid #bfcbbd;border-radius:5px;background:#fff;max-width:100%;width:100%}
+.xp-chips{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0 13px}.xp-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #b7c9b1;background:#e8f1df;border-radius:7px;padding:3px 6px;font-size:12px;overflow-wrap:anywhere}.xp-chip button{border:0;background:transparent;font-size:18px;line-height:1}.xp-chip small{font-style:italic}
+.xp-links{margin:6px 0 14px;gap:4px}.xp-links .button{border:0;padding:4px 7px;min-height:28px;background:transparent;text-decoration:underline;font-size:12px}
+.xp-result{margin-top:16px;padding:12px 14px;border-left:3px solid #658958;background:#eff5e9;border-radius:5px}.xp-result[data-status="invalid"],.xp-result[data-status="unreachable"]{border-color:#a96a48;background:#f9f0e7}.xp-result[data-status="inconclusive"]{background:#eff1f1;border-color:#748789}.xp-result h3{margin:0;font-size:17px}.xp-notice{color:#7b4e32}.xp-dialog .button:disabled{opacity:.45}
+@media(max-width:500px){.xp-body,.xp-head{padding-left:14px;padding-right:14px}.xp-tabs{margin:0 14px}.xp-head h2{font-size:25px}.xp-inputs .button{width:100%}}
+.xp-view-tools{display:flex;gap:4px;align-items:center;padding:6px 9px;background:#f4f7f0;border-bottom:1px solid #d4ddcf}
+.xp-view-tools button{padding:4px 9px;border:1px solid transparent;border-radius:6px;background:transparent;color:#4a5c50;font:inherit;font-size:12px;cursor:pointer}
+.xp-view-tools button[aria-pressed=true]{font-weight:600;background:#fffefa;border-color:#bfccbe;color:#264832}
+.xp-view-note{background:#f8faf2;padding:4px 12px 7px;color:#526358;font-size:12px;line-height:1.4}
+.xp-graph .xp-bar{stroke:#657a69;stroke-width:2.6;stroke-linecap:round}
+.xp-vertex circle{fill:#fafcf4;stroke:#516b5a;stroke-width:1.8}
+.xp-vertex text{fill:#354c3d;font-family:var(--sans,system-ui);font-weight:600}
+.xp-vertex.shared circle{fill:#366444;stroke:#254d33}
+.xp-vertex.shared text{fill:white}
+.xp-dialog .xp-vertex-key{margin:0;border-top:1px solid #d4ddcf;padding:7px 12px}
+.xp-vertex-key dl{margin:7px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:4px 12px;font-size:12px}
+.xp-vertex-key dl div{display:flex;gap:7px}.xp-vertex-key dt{color:#294831;font-weight:650}.xp-vertex-key dd{margin:0;overflow-wrap:anywhere}
