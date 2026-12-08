@@ -1,102 +1,81 @@
 <!doctype html>
 <html lang="en">
-
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#193f36">
-  <meta name="description"
-    content="Build, edit, and explore chemical linkages and their topological transformations. An interactive companion to Molecular Machines from Topological Linkages.">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f7f8fa">
+  <meta name="description" content="Drag, flex, and bind chemical linkages. Explore the constructions from Molecular Machines from Topological Linkages.">
   <title>Linkage Lab · Chemical linkages</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
 </head>
-
 <body>
   <header class="masthead">
     <div class="frame header-inner">
-      <a class="brand" href="#workspace"><img src="./mark.svg" alt="" width="38" height="38">Linkage Lab</a>
-      <nav aria-label="Main navigation">
-        <a href="#workspace" class="navlink active" data-area="workspace">Workspace</a>
-        <a href="#library" class="navlink" data-area="library">Library</a>
+      <a class="brand" href="./" aria-label="Linkage Lab home"><img src="./mark.svg" alt="">Linkage Lab</a>
+      <span class="header-divider"></span><span class="brand-sub">Chemical linkages</span>
+      <nav class="header-actions" aria-label="Workspace actions">
+        <button type="button" id="library-btn"><i data-icon="layers"></i>Constructions</button>
+        <details id="file-menu" class="file-menu"><summary><i data-icon="file"></i>File<i data-icon="down"></i></summary>
+          <div class="file-popover">
+            <button id="new-btn"><i data-icon="plus"></i>New construction</button>
+            <button id="import-btn"><i data-icon="upload"></i>Import linkage</button>
+            <button id="export-btn"><i data-icon="download"></i>Export linkage</button>
+            <button id="share-btn"><i data-icon="link"></i>Copy share link</button>
+          </div>
+        </details>
+        <button type="button" id="guide-btn" class="help-btn" aria-label="Quick guide" title="Quick guide"><i data-icon="help"></i></button>
       </nav>
-      <button type="button" class="guide-btn" id="guide-btn"><i data-icon="book"></i><span>Quick guide</span></button>
+      <input type="file" accept=".json,.linkage,.txt,application/json,text/plain" id="file-input" hidden>
     </div>
   </header>
-  <main class="frame">
-    <section id="workspace" class="workspace" aria-label="Workspace">
-      <div class="intro">
-        <div>
-          <h1>Chemical linkages</h1>
-          <p>Build a linkage and explore how its joints can bind, move, and displace one another.</p>
-        </div>
-        <div class="file-actions">
-          <button class="button subtle" id="new-btn"><i data-icon="plus"></i>New</button>
-          <input type="file" accept=".json,.linkage,.txt,application/json,text/plain" id="file-input" hidden>
-          <button class="button subtle" id="import-btn"><i data-icon="upload"></i> Import</button>
-          <button class="button subtle" id="export-btn"><i data-icon="download"></i> Export</button>
-          <button class="button subtle share-button" id="share-btn" title="Copy link to current state" aria-label="Copy link to current state"><i
-              data-icon="link"></i><span>Copy link</span></button>
-        </div>
+  <main class="frame" id="workspace">
+    <div class="workspace-heading">
+      <div class="construction-heading"><div id="construction-source" class="source-line"></div>
+        <h1 id="construction-title">Chemical linkages</h1><p id="construction-prompt"></p>
       </div>
-      <div class="work-grid">
-        <section class="board card" aria-labelledby="construction-title">
-          <div class="board-heading">
-            <div class="name-wrap">
-              <div class="eyeline"><span class="indicator"></span><span id="construction-source">Construction</span></div>
-              <h2 id="construction-title">Linkage canvas</h2>
-            </div>
-            <div class="segmented" role="group" aria-label="Workspace mode">
-              <button id="simulate-mode" aria-pressed="true"><i data-icon="pointer"></i>Simulate</button>
-              <button id="edit-mode" aria-pressed="false"><i data-icon="pencil"></i>Edit</button>
-            </div>
-          </div>
-          <div class="canvas" id="canvas-frame">
-            <div class="canvas-tools" role="group" aria-label="Canvas controls">
-              <button class="icon-button" id="zoom-in" aria-label="Zoom in" title="Zoom in"><i data-icon="plus"></i></button>
-              <button class="icon-button" id="zoom-out" aria-label="Zoom out" title="Zoom out"><i data-icon="minus"></i></button>
-              <span class="toolbar-rule"></span><button class="icon-button" id="fit-btn" aria-label="Fit construction to canvas"
-                title="Fit construction to canvas"><i data-icon="fit"></i></button>
-            </div>
-            <svg id="diagram" role="group" aria-label="Interactive chemical linkage diagram" xmlns="http://www.w3.org/2000/svg"></svg>
-            <div class="canvas-note" id="canvas-note"></div>
-          </div>
-          <div class="board-footer">
-            <div class="legend"><span><b class="key-link"></b>Rigid link</span><span><b class="key-site"></b>Binding site</span><span><b
-                  class="key-complement"></b>Complement</span></div>
-            <button class="icon-button" id="legend-btn" aria-label="Diagram legend" title="Diagram legend"><i data-icon="info"></i></button>
-          </div>
-        </section>
-        <aside id="inspector" class="inspector card" aria-label="Simulation controls"></aside>
-      </div>
-    </section>
-    <section id="library" class="library" aria-labelledby="library-title">
-      <div class="section-heading">
-        <div>
-          <div class="eyeline library-kicker"><i data-icon="layers"></i>Paper constructions</div>
-          <h2 id="library-title">Construction library</h2>
-        </div>
-        <label class="category-filter">Category <select id="library-category" aria-label="Filter constructions by category">
-            <option value="">All constructions</option>
-          </select></label>
-      </div>
-      <div id="examples" class="examples"></div>
-    </section>
-  </main>
-  <footer class="frame site-footer"><span>Linkage Lab</span><a href="https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.DNA.27.7"
-      target="_blank" rel="noopener">Molecular Machines from Topological Linkages · DNA 27, 2021 <i data-icon="arrow-up-right"></i></a></footer>
-  <div id="toast" role="status" aria-live="polite"></div>
-  <dialog id="info-dialog" class="app-dialog">
-    <div class="dialog-top">
-      <h2 id="dialog-title"></h2><button class="icon-button" id="close-dialog" aria-label="Close dialog"><i data-icon="x"></i></button>
+      <button id="choose-btn" class="button subtle"><i data-icon="layers"></i>Change construction<i data-icon="down"></i></button>
     </div>
-    <div id="dialog-body"></div>
+    <section class="bench" aria-label="Linkage workspace">
+      <div class="bench-bar">
+        <div class="segmented" role="group" aria-label="Workspace mode">
+          <button id="simulate-mode" aria-pressed="true"><i data-icon="hand"></i>Move</button>
+          <button id="edit-mode" aria-pressed="false"><i data-icon="pencil"></i>Edit</button>
+        </div>
+        <div class="bench-actions">
+          <button id="undo" class="icon-button" type="button" title="Undo" aria-label="Undo last change" disabled><i data-icon="undo"></i></button>
+          <button id="redo" class="icon-button" type="button" title="Redo" aria-label="Redo last change" disabled><i data-icon="redo"></i></button>
+          <span class="toolbar-rule"></span><button id="fit-btn" class="fit-action" aria-label="Fit construction to canvas" title="Fit view"><i data-icon="fit"></i><span>Fit view</span></button>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <div class="canvas" id="canvas-frame">
+          <svg id="diagram" tabindex="0" role="group" aria-label="Interactive linkage. Drag joints to move. Use arrow keys to move a selected joint and Enter to bind." xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="zoom-controls"><button id="zoom-in" class="icon-button" aria-label="Zoom in" title="Zoom in"><i data-icon="plus"></i></button><button id="zoom-out" class="icon-button" aria-label="Zoom out" title="Zoom out"><i data-icon="minus"></i></button></div>
+          <div id="canvas-note" class="canvas-note" role="status"></div>
+        </div>
+        <aside id="inspector" class="inspector" aria-label="Linkage editor" hidden></aside>
+      </div>
+      <div class="bench-foot">
+        <button id="legend-btn" class="legend" aria-label="Diagram legend">
+          <span><b class="key-site"></b>Site</span><span><b class="key-complement"></b>Complement</span><span><b class="key-bound"></b>Bound</span>
+        </button>
+        <div class="bench-meta"><span id="state-summary"></span><span class="toolbar-rule"></span><button id="inspect-moves"><i data-icon="inspect"></i>Analyze</button></div>
+      </div>
+    </section>
+    <div class="workspace-bottom"><div class="paper-actions"><button id="walkthrough-btn"><i data-icon="book"></i>Paper walkthrough<i data-icon="arrow-right"></i></button><button id="explore-btn"><i data-icon="map"></i>Test a target</button></div>
+      <a class="paper-link" href="https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.DNA.27.7" target="_blank" rel="noopener">Read the paper<i data-icon="arrow-up-right"></i></a>
+    </div>
+  </main>
+  <dialog id="library" class="library-dialog" aria-labelledby="library-title">
+    <div class="library-head"><div><h2 id="library-title">Construction library</h2><p>Choose a linkage to open in the workspace.</p></div><button id="close-library" class="icon-button" aria-label="Close library"><i data-icon="x"></i></button></div>
+    <label class="category-filter">Category<select id="library-category"><option value="">All constructions</option></select></label>
+    <div id="examples" class="examples"></div>
   </dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <dialog id="info-dialog" class="app-dialog"><div class="dialog-top"><h2 id="dialog-title"></h2><button id="close-dialog" class="icon-button" aria-label="Close dialog"><i data-icon="x"></i></button></div><div id="dialog-body"></div></dialog>
   <div id="startup-error" hidden role="alert"></div>
-  <noscript>
-    <p>This simulator requires JavaScript. Enable JavaScript and reload the page.</p>
-  </noscript>
+  <noscript><p>This simulator requires JavaScript.</p></noscript>
   <script type="module" src="./app.js"></script>
 </body>
-
 </html>

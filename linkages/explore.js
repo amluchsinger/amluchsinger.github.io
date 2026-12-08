@@ -1,6 +1,8 @@
 import {topology} from './engine.js';
+import {metricInfo} from './metric.js';
 import {constructions} from './library.js';
 import {tours} from './tours.js';
+import {paperFrame} from './walkthrough.js';
 import {cameraFor,drawDiagram,esc} from './diagram.js';
 import {parseLinkage} from './io.js';
 import {collapsedDrawing} from './collapsed.js';
@@ -46,20 +48,22 @@ export function openExplorer(model,onLoad,initialTab) {
   function button(label,action,mode='',disabled=false) {
     return '<button type="button" class="button '+mode+'" data-cmd="'+action+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
   }
-  function preview(groups,caption) {
-    const graph = graphView ? collapsedDrawing(model, groups) : null;
+  function preview(groups,caption,frame) {
+    const source = frame?.model || model;
+    const graph = graphView ? collapsedDrawing(source, groups) : null;
     const buttons = '<div class="xp-view-tools" role="group" aria-label="Preview drawing">'+
-      '<button type="button" data-cmd="schematic" aria-pressed="'+!graphView+'">Schematic</button>'+
+      '<button type="button" data-cmd="schematic" aria-pressed="'+!graphView+'">'+(frame?.fitted?'Linkage':'Schematic')+'</button>'+
       '<button type="button" data-cmd="collapsed" aria-pressed="'+graphView+'">Collapsed graph</button></div>';
     const note = graphView ? 'Each vertex represents one overlap group or one separate joint. Lines are positive-length rods.' :
+      frame?.fitted ? 'Open this pose in the workspace to drag its joints.' :
       'Schematic · Joints keep their drawing positions. Green rings and dotted bridges mark current overlap groups.';
-    return '<div class="xp-preview">'+buttons+(graph ? graph.svg : showDrawing(model,groups))+
+    return '<div class="xp-preview">'+buttons+(graph ? graph.svg : showDrawing(source,groups))+
       '<div class="xp-view-note">'+note+'</div><div class="xp-caption">'+esc(caption)+'</div>'+(graph ? graph.key : '')+'</div>';
   }
   function paper() {
     const entry=paperPath[step];
     return '<div class="xp-subheading"><strong>'+esc(fixture.title)+'</strong><span>'+esc(fixture.figure)+'</span></div>'+
-      '<p>'+esc(fixture.description)+'</p>'+preview(entry.groups,entry.label)+
+      '<p>'+esc(fixture.description)+'</p>'+preview(entry.groups,entry.label,paperFrame(fixture,step,model))+
       '<div class="xp-row xp-step">'+button('← Previous','prev','subtle',!step)+'<span>Step '+step+' of '+(paperPath.length-1)+'</span>'+
       button('Next →','next','subtle',step===paperPath.length-1)+'</div>'+
       '<details><summary>Overlap groups at this step</summary><p>'+esc(list(entry.groups))+'</p></details>'+
@@ -88,13 +92,27 @@ export function openExplorer(model,onLoad,initialTab) {
       '<div class="xp-row">'+button(worker?'Searching…':'Test reachability','test','xp-primary',!!worker)+
       (worker?button('Cancel','cancel','subtle'):'')+'</div>'+showResult();
   }
+  const resultPoses = new Map();
+  function resultFrame(groups) {
+    const full = topology(model,groups).groups;
+    const key = JSON.stringify(full);
+    if (resultPoses.has(key)) return resultPoses.get(key);
+    const plain = {...model,overlaps:compact(full)};
+    let frame = {model:plain,fitted:metricInfo(plain,full).metricRealized};
+    if (!frame.fitted && fixture) {
+      const i = paperPath.findIndex(entry=>JSON.stringify(topology(model,entry.groups).groups)===key);
+      if (i>=0) frame=paperFrame(fixture,i,model);
+    }
+    resultPoses.set(key,frame);
+    return frame;
+  }
   function showResult(){
     if (!result) return '';
     const labels={found:'Reachable',invalid:'Invalid overlap',unreachable:'Unreachable',inconclusive:'Search incomplete'};
     let html='<section class="xp-result" data-status="'+result.status+'" aria-live="polite"><h3>'+esc(labels[result.status])+'</h3><p>'+esc(result.message)+'</p>';
     if (result.path) {
       const groups=result.path[resultStep];
-      html+=preview(groups,'Overlap groups · '+list(groups))+
+      html+=preview(groups,'Overlap groups · '+list(groups),resultFrame(groups))+
         '<div class="xp-row xp-step">'+button('← Previous','res-prev','subtle',!resultStep)+'<span>Step '+resultStep+' of '+(result.path.length-1)+'</span>'+
         button('Next →','res-next','subtle',resultStep===result.path.length-1)+'</div>'+
         '<div class="xp-end">'+button('Open this state in workspace','load-result','xp-primary')+'</div>';
@@ -144,7 +162,7 @@ export function openExplorer(model,onLoad,initialTab) {
     if(cmd==='res-prev'||cmd==='res-next'){resultStep+=cmd==='res-prev'?-1:1;draw();return;}
     if(cmd==='load-paper'||cmd==='load-result'){
       const groups=cmd==='load-paper'?paperPath[step].groups:result.path[resultStep];
-      const next={...model,overlaps:compact(topology(model,groups).groups)};
+      const next=cmd==='load-paper' ? paperFrame(fixture,step,model).model : resultFrame(groups).model;
       dialog.close();onLoad(next);return;
     }
     if(cmd==='file'){dialog.querySelector('#xp-file').click();return;}

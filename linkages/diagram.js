@@ -6,7 +6,7 @@ export const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '"': '&quot;',
   "'": '&#39;'
 } [char]));
-const colors = ['#aa5138', '#39748b', '#8270a4', '#8a6c2e', '#3c8269', '#a84e77'];
+const colors = ['#2563a5', '#b4653c', '#8361a1', '#978040', '#2b8075', '#a64e72'];
 
 export function cameraFor(nodes, width, height, mini = false) {
   if (!nodes.length) return {
@@ -22,7 +22,8 @@ export function cameraFor(nodes, width, height, mini = false) {
     y1 = Math.max(...ys);
   const usableWidth = width * (mini ? .78 : width < 450 ? .76 : .73);
   const usableHeight = height * (mini ? .70 : .65);
-  const halfWidth = x1 / 2 - x0 / 2, halfHeight = y1 / 2 - y0 / 2;
+  const halfWidth = x1 / 2 - x0 / 2,
+    halfHeight = y1 / 2 - y0 / 2;
   const fit = Math.min(halfWidth ? usableWidth / 2 / halfWidth : Infinity, halfHeight ? usableHeight / 2 / halfHeight : Infinity);
   return {
     x: x0 / 2 + x1 / 2,
@@ -53,7 +54,7 @@ const base = d => (d || '').replace(/\*$/, '');
 const symbol = d => (d || '').replace(/'/g, '′').replace(/\*$/, '∗');
 export function drawDiagram(model, width, height, camera, options = {}) {
   const {
-    mini = false, move, selected, edgeSelected, edit = false, labels = true
+    mini = false, move, selected, edgeSelected, edit = false, labels = true, snap, suggestion, eligible = []
   } = options;
   const scale = camera.scale;
   const points = model.nodes.map((n, i) => ({
@@ -77,7 +78,7 @@ export function drawDiagram(model, width, height, camera, options = {}) {
   const fans = [];
   for (const cluster of coincident.values()) {
     if (cluster.length < 2) continue;
-    const radius = mini ? 3 : Math.min(24, 6 + cluster.length * 2.3);
+    const radius = mini ? 3 : Math.min(47, Math.max(15, cluster.length * 6));
     cluster.forEach((n, i) => {
       const angle = 2 * Math.PI * i / cluster.length - Math.PI / 2;
       const pos = view.get(n.id);
@@ -86,12 +87,13 @@ export function drawDiagram(model, width, height, camera, options = {}) {
       fans.push(line({
         x: n.px,
         y: n.py
-      }, pos, 'stroke="#85a184" stroke-width="' + (mini ? 1 : 2) + '"'));
+      }, pos, 'stroke="#7796a5" stroke-width="' + (mini ? 1 : 2) + '"'));
     });
   }
   const domains = [...new Set(points.filter(n => n.domain).map(n => base(n.domain)))].sort();
   const tint = d => colors[Math.max(0, domains.indexOf(base(d))) % colors.length];
-  let out = '';
+  let out = '',
+    contactTag = '';
   model.edges.forEach((edge, i) => {
     const p = view.get(edge.a),
       q = view.get(edge.b);
@@ -107,9 +109,11 @@ export function drawDiagram(model, width, height, camera, options = {}) {
         y: q.node.py
       };
     if (edit && !mini) out += line(u, v, 'stroke="transparent" stroke-width="18" data-edge="' + i + '" class="graph-edge"');
-    out += line(u, v, 'pointer-events="none" stroke="' + (highlighted ? '#cb7336' : zero ? '#638772' : '#4b6055') + '" stroke-width="' + (mini ? (
-      zero ? 1 : 2.6) : zero ? 2 : 5.0) + '" stroke-linecap="round" ' + (zero ? 'stroke-dasharray="4 4"' : ''));
-    if (!mini && !zero) out += line(u, v, 'pointer-events="none" stroke="#849688" opacity=".7" stroke-width="1.1" stroke-linecap="round"');
+    out += line(u, v, 'pointer-events="none" stroke="' + (highlighted ? '#cb7336' : zero ? '#5b9487' : '#4e667e') + '" stroke-width="' +
+      (mini ? (
+        zero ? 1 : 2.6) : zero ? 2 : 5.0) + '" stroke-linecap="round" ' + (zero ? 'stroke-dasharray="4 4"' : ''));
+    if (!mini && !zero) out += line(u, v,
+      'pointer-events="none" stroke="#aabac9" opacity=".7" stroke-width="1.1" stroke-linecap="round"');
   });
   for (const group of (options.groups || model.overlaps || [])) {
     if (group.length < 2) continue;
@@ -118,7 +122,8 @@ export function drawDiagram(model, width, height, camera, options = {}) {
     for (const id of group.slice(1)) {
       const next = view.get(id);
       if (!next || Math.hypot(next.node.px - anchor.node.px, next.node.py - anchor.node.py) < 1) continue;
-      out += line(anchor, next, 'pointer-events="none" stroke="#4d8863" stroke-width="' + (mini ? 1.6 : 2.6) + '" stroke-dasharray="' + (mini ?
+      out += line(anchor, next, 'pointer-events="none" stroke="#4d8863" stroke-width="' + (mini ? 1.6 : 2.6) + '" stroke-dasharray="' + (
+        mini ?
         '3 3' : '3 6') + '" stroke-linecap="round"');
     }
     if (!mini)
@@ -137,8 +142,52 @@ export function drawDiagram(model, width, height, camera, options = {}) {
       const bend = Math.min(len * .18, 30);
       const mx = (u.x + v.x) / 2 + dy / (len || 1) * bend,
         my = (u.y + v.y) / 2 - dx / (len || 1) * bend;
-      out += path('M ' + u.x + ' ' + u.y + ' Q ' + mx + ' ' + my + ' ' + v.x + ' ' + v.y, 'pointer-events="none" fill="none" stroke="' + (move
-        .allowed ? tint(u.node.domain) : '#ac6a4c') + '" stroke-width="1.8" stroke-dasharray="4 5" stroke-linecap="round" opacity=".75"');
+      out += path('M ' + u.x + ' ' + u.y + ' Q ' + mx + ' ' + my + ' ' + v.x + ' ' + v.y, 'pointer-events="none" fill="none" stroke="' + (
+          move
+          .allowed ? tint(u.node.domain) : '#ac6a4c') +
+        '" stroke-width="1.8" stroke-dasharray="4 5" stroke-linecap="round" opacity=".75"');
+    }
+  }
+  if (!mini && !edit && options.interactive) {
+    const targets = new Set(eligible);
+    if (suggestion) targets.add(suggestion.b);
+    for (const id of targets) {
+      if (snap?.b === id) continue;
+      const pos = view.get(id);
+      if (pos) out += circle(pos.x, pos.y, 18,
+        'class="target-hint" pointer-events="none" fill="none" stroke="#6893c5" stroke-width="1.5" stroke-dasharray="3 4"');
+    }
+    if (suggestion) {
+      const pos = view.get(suggestion.a);
+      if (pos) {
+        const lx = Math.min(width - 62, Math.max(4, pos.x - 28));
+        const ly = Math.min(height - 40, pos.y + 21);
+        out += '<g pointer-events="none" class="drag-hint"><rect x="' + lx + '" y="' + ly +
+          '" width="58" height="22" rx="11" fill="#e5effb" stroke="#aec8e3"/><text x="' + (lx + 29) + '" y="' + (ly + 15) +
+          '" fill="#2d578a" text-anchor="middle" font-size="11" font-weight="650">Drag me</text></g>';
+      }
+    }
+    if (snap) {
+      const pos = view.get(snap.b),
+        held = view.get(snap.a);
+      if (pos && held) {
+        out += '<g data-contact-target="' + esc(snap.b) + '" pointer-events="none">';
+        out += line(held, pos, 'stroke="#16805b" stroke-width="3" stroke-dasharray="3 4"');
+        out += circle(pos.x, pos.y, 23, 'fill="#72d99f" fill-opacity=".16" stroke="#19835b" stroke-width="2.5"');
+        out += circle(pos.x, pos.y, 29, 'fill="none" stroke="#51a77c" stroke-width="1.5"');
+        out += '</g>';
+        // Place the cue outside both fanned handles and their label space.
+        const minX = Math.min(pos.x, held.x),
+          maxX = Math.max(pos.x, held.x);
+        const minY = Math.min(pos.y, held.y),
+          maxY = Math.max(pos.y, held.y);
+        const left = Math.max(4, Math.min(width - 105, (minX + maxX) / 2 - 50));
+        const top = minY > 83 ? minY - 71 : Math.min(height - 51, maxY + 44);
+        const action = options.keyboard ? 'Enter to bind' : 'Release to bind';
+        contactTag = '<g pointer-events="none"><rect x="' + left + '" y="' + top +
+          '" width="101" height="24" rx="12" fill="#176745"/><text x="' + (left + 50.5) + '" y="' + (top + 16) +
+          '" text-anchor="middle" fill="white" font-size="11" font-weight="700">' + action + '</text></g>';
+      }
     }
   }
   out += fans.join('');
@@ -149,20 +198,24 @@ export function drawDiagram(model, width, height, camera, options = {}) {
       d = n.domain,
       star = d?.endsWith('*');
     const selectedSite = selected === n.id || (!edit && move && (move.a === n.id || move.b === n.id));
-    const color = d ? tint(d) : '#53665a';
+    const color = d ? tint(d) : '#4e647b';
     const r = mini ? (d ? 3.6 : 2.7) : (d ? 8.8 : 6.2);
-    out += '<g ' + (mini ? '' : 'data-joint="' + n.index + '" tabindex="0" role="button" aria-label="Joint ' + esc(n.id) + (d ? ', domain ' + esc(d) :
+    out += '<g ' + (mini ? '' : 'data-joint="' + n.index + '" tabindex="0" role="button" aria-label="Joint ' + esc(n.id) + (d ?
+      ', domain ' + esc(d) :
       ', inert') + '" class="graph-joint"') + '>';
     if (!mini) {
       out += '<title>' + esc(n.id) + (d ? ' · ' + esc(d) : ' · inert hinge') + (n.pinned ? ' · pinned' : '') + '</title>';
-      out += circle(x, y, 16, 'fill="transparent"');
-      out += circle(x, y, selectedSite ? 16 : 14, 'class="focus-ring" fill="' + (selectedSite ? color : 'none') + '" fill-opacity=".09" stroke="' +
+      out += circle(x, y, 18, 'fill="transparent"');
+      out += circle(x, y, selectedSite ? 16 : 14, 'class="focus-ring" fill="' + (selectedSite ? color : 'none') +
+        '" fill-opacity=".09" stroke="' +
         color + '" stroke-opacity=".34" opacity="' + (selectedSite ? '1' : '0') + '" stroke-width="1"');
     }
-    if (n.pinned) out += path('M ' + (x - r - 2) + ' ' + (y + r + 6) + ' L ' + x + ' ' + (y + r - 2) + ' L ' + (x + r + 2) + ' ' + (y + r + 6) + ' Z',
+    if (n.pinned) out += path('M ' + (x - r - 2) + ' ' + (y + r + 6) + ' L ' + x + ' ' + (y + r - 2) + ' L ' + (x + r + 2) + ' ' + (y + r +
+        6) + ' Z',
       'fill="#b3bdb3" stroke="#647b68"');
-    out += circle(x, y, r, 'fill="' + (d && !star ? color : '#fbfcf5') + '" stroke="' + color + '" stroke-width="' + (mini ? 1.7 : 2.8) + '"');
-    if (!d) out += circle(x, y, mini ? 1 : 2, 'fill="#738778"');
+    out += circle(x, y, r, 'fill="' + (d && !star ? color : '#fbfcfd') + '" stroke="' + color + '" stroke-width="' + (mini ? 1.7 : 2.8) +
+      '"');
+    if (!d) out += circle(x, y, mini ? 1 : 2, 'fill="#72879d"');
     else if (!star && !mini) out += circle(x - 2, y - 2, 1.8, 'fill="#fff" opacity=".32"');
     out += '</g>';
   }
@@ -204,8 +257,10 @@ export function drawDiagram(model, width, height, camera, options = {}) {
         r: p.x + dx + w,
         b: p.y + dy + 4
       });
-      out += '<text x="' + (p.x + dx) + '" y="' + (p.y + dy) + '" class="graph-label" stroke="#fbfcf5" stroke-width="4" paint-order="stroke" fill="' +
-        (n.domain ? tint(n.domain) : '#526658') + '" font-family="' + (n.domain ? 'Georgia, serif' : 'Arial, sans-serif') + '" font-style="' + (n
+      out += '<text x="' + (p.x + dx) + '" y="' + (p.y + dy) +
+        '" class="graph-label" stroke="#fbfcfd" stroke-width="4" paint-order="stroke" fill="' +
+        (n.domain ? tint(n.domain) : '#526658') + '" font-family="' + (n.domain ? 'Georgia, serif' : 'Arial, sans-serif') +
+        '" font-style="' + (n
           .domain ? 'italic' : 'normal') + '" font-size="' + (n.domain ? 21 : 12) + '">' + esc(text) + '</text>';
     }
   }
@@ -213,5 +268,5 @@ export function drawDiagram(model, width, height, camera, options = {}) {
     out +=
       '<text x="50%" y="50%" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#596b5c">Choose Add joint, then click the canvas.</text>';
   }
-  return out;
+  return out + contactTag;
 }

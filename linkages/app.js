@@ -1,8 +1,15 @@
 import {
+  createSnapProbe,
+  pullApart
+} from './contact.js';
+import {
+  starterId,
+  gestureHint
+} from './playguide.js';
+import {
   assess,
   getMoves,
   applyMove,
-  dragJoint,
   tryMetricContact,
   topology
 } from './engine.js';
@@ -27,6 +34,10 @@ import {
 
 const $ = id => document.getElementById(id);
 const paths = {
+  down: 'm6 9 6 6 6-6',
+  file: 'M5 3h9l5 5v13H5z M14 3v6h5',
+  help: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.4-1.5 3 M12 17h.01',
+  inspect: 'M3 20h18 M6 16v-5 M12 16V5 M18 16v-8',
   book: 'M3 4h5a5 5 0 0 1 4 2 5 5 0 0 1 4-2h5v15h-5a5 5 0 0 0-4 2 5 5 0 0 0-4-2H3z M12 6v15',
   upload: 'M12 15V3 m-5 5 5-5 5 5 M4 15v5h16v-5',
   download: 'M12 3v12 m-5-5 5 5 5-5 M4 16v4h16v-4',
@@ -61,10 +72,11 @@ function icon(key) {
     (paths[key] || '') + '"/></svg></i>';
 }
 document.querySelectorAll('i[data-icon]').forEach(el => el.outerHTML = icon(el.dataset.icon));
-const localKey = 'chemical-linkages.lab.v1';
+const localKey = 'chemical-linkages.lab.v2';
+const starter = constructions.find(c => c.id === starterId);
 const clone = val => structuredClone(val);
-let model = clone(constructions[0].model),
-  preset = constructions[0].id,
+let model = clone(starter.model),
+  preset = starter.id,
   mode = 'simulate';
 let modified = false,
   launchError = '';
@@ -85,7 +97,8 @@ try {
     mode = saved.mode === 'edit' ? 'edit' : 'simulate';
   }
 } catch {
-  /* An unavailable store or an old draft leaves the opening example intact. */ }
+  /* An unavailable store or an old draft leaves the opening example intact. */
+}
 try {
   const state = readLaunchState(window.location.href);
   if (state) {
@@ -98,7 +111,7 @@ try {
   launchError = error.message;
 }
 let possible = [],
-  analysis, moveIndex = 0,
+  analysis,
   selected = null,
   edgeSelected = -1;
 let editTool = 'select',
@@ -112,6 +125,8 @@ let width = 0,
   height = 0,
   gesture = null,
   toastTimer = 0;
+let keyProbe = null,
+  keySnap = null;
 const board = $('diagram'),
   panel = $('inspector');
 
@@ -151,10 +166,11 @@ function pushUndo(previous) {
 }
 
 function resetSelection() {
+  keySnap = null;
+  keyProbe = null;
   selected = null;
   edgeSelected = -1;
   pendingLink = null;
-  moveIndex = 0;
   liveNote = '';
 }
 
@@ -164,14 +180,19 @@ function refresh({
 } = {}) {
   analysis = assess(model);
   possible = getMoves(model, 80);
-  if (moveIndex >= allowed().length) moveIndex = 0;
-  $('construction-title').textContent = model.name;
   const active = constructions.find(c => c.id === preset);
-  $('construction-source').textContent = active ? active.figure + ' · ' + (sameConstruction(active.model, model) ? 'Paper construction' :
-    'Edited construction') : 'Custom construction';
+  $('construction-title').textContent = model.name;
+  $('construction-source').textContent = active ? active.figure + ' · ' + active.category : 'Custom construction';
+  $('construction-prompt').textContent = mode === 'edit' ? editorHint() : gestureHint(model, preset);
   $('simulate-mode').setAttribute('aria-pressed', mode === 'simulate');
   $('edit-mode').setAttribute('aria-pressed', mode === 'edit');
+  $('stage').classList.toggle('editing', mode === 'edit');
   document.body.classList.toggle('AddJoint', mode === 'edit' && editTool === 'add');
+  const bonds = countBonds();
+  $('state-summary').textContent = model.nodes.length + ' joints · ' + bonds + (bonds === 1 ? ' bond' : ' bonds');
+  $('undo').disabled = !before.length;
+  $('redo').disabled = !after.length;
+  $('walkthrough-btn').hidden = !sameConstruction(active?.model, model);
   renderPanel();
   if (fit) {
     camera = null;
@@ -249,98 +270,45 @@ $('info-dialog').addEventListener('click', e => {
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeDialog();
   }
 });
-const paper = '<a href="https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.DNA.27.7" target="_blank" rel="noopener">Read the paper ↗</a>';
+const paper =
+  '<a href="https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.DNA.27.7" target="_blank" rel="noopener">Read the paper ↗</a>';
 
 function help() {
   dialog('Quick guide',
-    '<div class="dialog-copy"><p>Start with the allosteric switch. Select the <i>a</i> or <i>b</i> overlap in Transformations, then apply it. Inspect the blocked moves to see why the other pair can no longer meet. Undo to try the other branch.</p><h3>Move a mechanism</h3><p>Drag a joint in Simulate to flex the drawn linkage with rods, pins, and coincident sites constrained. A topological transformation changes the overlap partition. For a small mechanism, Apply also tries to fit the selected contact to the rods. When a local fit succeeds, the canvas shows its endpoint. Dotted bridges connect separated drawing positions representing a shared topological joint. Metric dragging resumes when the drawing realizes its state.</p><h3>Build your own</h3><p>Choose Edit to add or connect joints, change domains, pin joints, and specify rod lengths or overlap groups. A trailing * denotes a complement. Edits can be undone. Import and export save the current geometry and overlap state.</p><h3>Explore possible states</h3><p>The sidebar suggests one contact or separation at a time. The state explorer checks arbitrary target partitions and can search across intermediate states. Strong bonds are preserved according to the paper’s maximal-binding rule.</p><h3>About Linkage Lab</h3><p>Interactive companion to <em>Molecular Machines from Topological Linkages</em> by Keenan Breik, Austin Luchsinger, and David Soloveichik (DNA 27, 2021). Example drawings are adaptations under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Mechanical motion builds on <a href="https://x.st/linkages/" target="_blank" rel="noopener">x.st Linkages</a> and the <a href="https://github.com/amluchsinger/chemical-linkages" target="_blank" rel="noopener">senior project simulator</a>. ' +
+    '<div class="dialog-copy"><h3>Bring the joints together</h3><p>Drag a filled binding site toward a hollow site with the same letter. A dashed ring marks a possible partner. A solid green ring and “Release to bind” appear when the solver has found an overlap. Release there to attach, or move away to keep flexing.</p><h3>Exchange partners</h3><p>Bring another matching site onto an occupied pair. When three sites meet, their handles fan out. Pull one of the two competing handles away to leave the other pair bound. Undo reverses the whole gesture.</p><h3>Keyboard controls</h3><p>Tab to a joint and use the arrow keys to move it. Hold Shift for larger steps. Press Enter when a contact is highlighted to bind. Escape cancels a pointer drag.</p><h3>Build and explore</h3><p>Edit changes the construction. File opens, saves, or shares a model. Analyze explains contacts and permits abstract state changes. Test a target checks multi-step reachability. Paper walkthroughs replay the constructions.</p><h3>About</h3><p>Adapted from the paper by Keenan Breik, Austin Luchsinger, and David Soloveichik (DNA 27, 2021), under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Mechanical motion uses <a href="https://x.st/linkages/" target="_blank" rel="noopener">Harold Cooper’s rigidity calculations</a> from the <a href="https://github.com/amluchsinger/chemical-linkages" target="_blank" rel="noopener">mechanical simulator</a>. ' +
     paper + '</p></div>');
 }
 $('guide-btn').onclick = help;
-$('legend-btn').onclick = () => dialog('Diagram legend',
-  '<div class="dialog-copy"><h3>Rods and joints</h3><p>A solid bar is a rigid positive-length link. Small neutral circles are inert hinges. Each colored circle is a binding site. A solid circle and a hollow circle with the same letter carry complementary domains, such as <i>a</i> and <i>a∗</i>. A triangle beneath a joint marks a metric pin.</p><h3>Preview and current overlaps</h3><p>A dashed curve in the domain color previews the selected move. A green outline marks a joint in an overlap group. Green dotted bridges join separated symbols that occupy a single topological vertex. Coincident symbols are fanned out for selection. A permanent zero-length rod keeps its two endpoints together in every topological state.</p><h3>Degrees of freedom</h3><p>Internal DOF counts the generic internal motions of the collapsed rod graph, subtracting the free rigid-body motions of each connected component. The metric solver uses the displayed coordinates, pins, and angles.</p></div>'
+$('legend-btn').onclick = () => dialog('Reading the linkage',
+  '<div class="dialog-copy"><p>Solid rods hold a fixed length. A small neutral circle is a hinge. Filled and hollow sites with the same letter are complementary. A dashed ring highlights a potential partner while you drag. The green snap cue appears for an attainable contact.</p><p>Bound sites share a position. Their handles fan outward so you can select each site individually. A thin triangle marks a pinned joint.</p><p>A green dotted bridge between distant joints marks a schematic overlap. Open a construction from the library to restore its starting geometry.</p></div>'
   );
 
-function allowed() {
-  return possible.filter(m => m.allowed);
-}
-
-function chosen() {
-  return allowed()[moveIndex];
-}
-
-function nameOf(id) {
-  return model.nodes.find(n => n.id === id)?.domain?.replace(/\*/g, '∗') || id;
-}
-
-function moveTitle(m) {
-  return m.type === 'split' ? 'Separate sites' : 'Overlap ' + nameOf(m.a) + ' and ' + nameOf(m.b);
-}
-
-function statusBlock() {
-  return '<div class="status-block"><div class="status-inner"><div class="status-title"><h3>Current state</h3><div class="history-buttons">' +
-    '<button class="icon-button" id="undo" title="Undo last change" aria-label="Undo last change" ' + (!before.length ? 'disabled' : '') + '>' + icon(
-      'undo') + '</button>' +
-    '<button class="icon-button" id="redo" title="Redo last change" aria-label="Redo last change" ' + (!after.length ? 'disabled' : '') + '>' + icon(
-      'redo') + '</button></div></div>' +
-    '<div class="metrics"><div class="metric"><b>' + model.nodes.length + '</b>Joints</div><div class="metric"><b>' + model.edges.length +
-    '</b>Links</div><div class="metric" title="Generic internal degrees of freedom of the collapsed graph"><b>' + analysis.internalDof +
-    '</b>Internal DOF</div></div>' +
-    (!analysis.valid ? '<p class="notice danger">Topologically invalid. ' + esc(analysis.reason) + '</p>' : '') + '</div></div>';
+function countBonds() {
+  const domains = new Map(model.nodes.map(n => [n.id, n.domain]));
+  let bonds = 0;
+  for (const group of analysis.groups) {
+    const counts = new Map();
+    for (const id of group) {
+      const d = domains.get(id);
+      if (!d) continue;
+      const type = d.endsWith('*') ? d.slice(0, -1) : d;
+      if (!counts.has(type)) counts.set(type, [0, 0]);
+      counts.get(type)[Number(d.endsWith('*'))]++;
+    }
+    for (const [p, q] of counts.values()) bonds += Math.min(p, q);
+  }
+  return bonds;
 }
 
 function renderPanel() {
+  panel.hidden = mode !== 'edit';
   if (mode === 'edit') renderEditor();
-  else {
-    const legal = allowed();
-    panel.innerHTML = '<div class="panel-head"><span class="panel-symbol">' + icon('transform') +
-      '</span><h2>Transformations</h2><span class="count" title="Available elementary moves">' + legal.length + '</span></div>' +
-      '<p class="panel-copy">Preview a suggested overlap or separation.' + (possible.truncated ? ' Showing the first 80 candidates.' : '') + '</p>' +
-      (legal.length ? '<div class="moves" role="group" aria-label="Suggested topological moves">' + legal.map((m, i) => '<button class="move-row ' + (
-          i === moveIndex ? 'on' : '') + '" data-move="' + i + '" aria-pressed="' + (i === moveIndex) + '"><span class="move-ico">' + icon(m.type) +
-        '</span><span class="move-text">' + esc(moveTitle(m)) + '<span class="move-ids">' + esc(m.a) + ' ↔ ' + esc(m.b) +
-        '</span></span><span class="radio"></span></button>').join('') + '</div>' : '<div class="empty-state">' + (!analysis.valid ?
-        'Resolve the invalid rod graph in Edit to test moves.' : 'No suggested moves are available in this state.') + '</div>') +
-      '<button id="apply-move" class="button primary apply" ' + (!legal.length ? 'disabled' : '') + '>Apply transformation ' + icon('arrow-right') +
-      '</button>' +
-      '<div class="action-line"><button id="inspect-moves" class="text-button">' + icon('info') +
-      'Inspect moves</button><button id="explore-btn" class="text-button">' + icon('map') + 'Test a target</button></div>' + (sameConstruction(
-          constructions.find(c => c.id === preset)?.model, model) ? '<button id="walkthrough-btn" class="walkthrough">' + icon('book') +
-        'Paper walkthrough' + icon('arrow-right') + '</button>' : '') + statusBlock();
-    panel.querySelectorAll('[data-move]').forEach(b => b.onclick = () => {
-      moveIndex = Number(b.dataset.move);
-      selected = null;
-      liveNote = '';
-      renderPanel();
-      renderCanvas();
-      panel.querySelector('[data-move="' + moveIndex + '"]')?.focus({
-        preventScroll: true
-      });
-    });
-    $('apply-move').onclick = () => {
-      const move = chosen();
-      if (!move) return;
-      try {
-        const next = applyMove(model, move);
-        const canFit = move.type === 'merge' && analysis.metricRealized && model.nodes.length <= 32;
-        const fit = canFit ? tryMetricContact(model, move) : null;
-        const fitted = fit?.status === 'found';
-        if (updateModel(fitted ? fit.model : next)) {
-          liveNote = fitted ? 'Metric contact fitted · ' + move.label : move.label;
-          renderCanvas();
-          toast(fitted ? 'Applied with a local metric fit.' : analysis.metricRealized ? 'Applied. ' + move.label + '.' : 'Applied topologically. The drawing is schematic.');
-        }
-      } catch (e) {
-        toast(e.message);
-      }
-    };
-    $('inspect-moves').onclick = inspectMoves;
-    $('explore-btn').onclick = () => launchExplorer('target');
-    if ($('walkthrough-btn')) $('walkthrough-btn').onclick = () => launchExplorer('paper');
-  }
-  if ($('undo')) $('undo').onclick = () => travel('undo');
-  if ($('redo')) $('redo').onclick = () => travel('redo');
 }
+$('undo').onclick = () => travel('undo');
+$('redo').onclick = () => travel('redo');
+$('inspect-moves').onclick = inspectMoves;
+$('explore-btn').onclick = () => launchExplorer('target');
+$('walkthrough-btn').onclick = () => launchExplorer('paper');
 async function launchExplorer(tab) {
   try {
     const {
@@ -355,34 +323,31 @@ async function launchExplorer(tab) {
 }
 
 function inspectMoves() {
-  const row = m => '<li><b>' + esc(m.label) + '</b><br>' + esc(m.reason) + '</li>';
-  const blocked = possible.filter(m => !m.allowed);
-  const move = chosen();
-  const fitPanel = move?.type === 'merge' && analysis.metricRealized ?
-    '<h3>Metric contact</h3><p>Try fitting the selected contact while preserving rod lengths and pins. A fitted endpoint gives a candidate geometry for this topological state.</p><button type="button" class="button subtle fit-metric" id="fit-contact">Fit metric contact</button><div id="fit-result" role="status"></div>' :
-    '';
-  const detail = analysis.metricRealized ? 'Metric infinitesimal DOF (including any permitted rigid-body motion): ' + analysis.dof + '.' : (analysis
-    .metricReason || 'The drawing does not realize all current overlaps.');
-  dialog('Inspect transformations',
-    '<div class="dialog-copy"><p>Suggested moves test complementary contacts and separations of individual permanent site bundles. The state explorer accepts arbitrary target partitions.</p><h3>Available · ' +
-    allowed().length + '</h3>' + (allowed().length ? '<ul class="blocked-list">' + allowed().map(row).join('') + '</ul>' :
-      '<p>No suggested move is available.</p>') + '<h3>Blocked · ' + blocked.length + '</h3>' + (blocked.length ? '<ul class="blocked-list">' +
-      blocked.map(row).join('') + '</ul>' : '<p>Every suggested move passes the current tests.</p>') + '<h3>Rigidity</h3><p>' + analysis.vertices +
-    ' collapsed vertices, ' + analysis.edges + ' positive rods, generic rank ' + analysis.rank + ', internal DOF ' + analysis.internalDof + '. ' +
-    esc(detail) + '</p>' + fitPanel + '</div>');
-  if ($('fit-contact')) $('fit-contact').onclick = async () => {
-    const button = $('fit-contact');
-    button.disabled = true;
+  const legal = possible.filter(m => m.allowed),
+    blocked = possible.filter(m => !m.allowed);
+  const rows = blocked.map(m => '<li><strong>' + esc(m.label) + '</strong><br>' + esc(m.reason) + '</li>').join('');
+  dialog('Analyze this state', '<div class="dialog-copy"><p>' + analysis.vertices + ' collapsed vertices · ' + analysis.edges + ' rods · ' +
+    analysis.internalDof + ' internal degrees of freedom</p>' +
+    (!analysis.valid ? '<p>' + esc(analysis.reason) + '</p>' : '') +
+    (possible.truncated ? '<p>Showing the first 80 elementary candidates.</p>' : '') +
+    '<h3>Topological transformations</h3><p>Test a change to the overlap groups. An abstract step may use a schematic drawing.</p>' +
+    (legal.length ? '<div class="analyze-moves"><label>Choose a transformation<select id="analysis-choice">' + legal.map((m, i) =>
+        '<option value="' + i + '">' + esc(m.label) + '</option>').join('') +
+      '</select></label><button id="apply-move" class="button primary">Apply selected step</button></div>' :
+      '<p>No available elementary moves.</p>') +
+    '<h3>Blocked moves</h3>' + (rows ? '<ul class="blocked-list">' + rows + '</ul>' : '<p>No blocked candidates in this list.</p>') +
+    '</div>');
+  if ($('apply-move')) $('apply-move').onclick = () => {
+    const m = legal[Number($('analysis-choice').value)];
     try {
-      const fit = tryMetricContact(model, move);
-      const message = fit.message;
-      if (fit.status === 'found' && fit.model && updateModel(fit.model)) {
-        dialog('Metric contact fitted', '<p class="dialog-copy">' + esc(message) + '</p>');
-      } else {
-        $('fit-result').textContent = message;
+      const fit = m.type === 'merge' && analysis.metricRealized && model.nodes.length <= 32 ? tryMetricContact(model, m) : null;
+      const next = fit?.model || applyMove(model, m);
+      if (updateModel(next)) {
+        closeDialog();
+        toast(m.label + '.');
       }
-    } catch (error) {
-      $('fit-result').textContent = error.message;
+    } catch (e) {
+      toast(e.message);
     }
   };
 }
@@ -398,17 +363,22 @@ function editorHint() {
 function renderEditor() {
   const n = model.nodes.find(n => n.id === selected),
     e = model.edges[edgeSelected];
-  const tool = (key, ico, title) => '<button data-tool="' + key + '" class="' + (editTool === key ? 'on' : '') + '" aria-pressed="' + (editTool ===
+  const tool = (key, ico, title) => '<button data-tool="' + key + '" class="' + (editTool === key ? 'on' : '') + '" aria-pressed="' + (
+    editTool ===
     key) + '">' + icon(ico) + title + '</button>';
-  const pickOptions = '<option value="">Choose an object…</option><optgroup label="Joints">' + model.nodes.map((node, i) => '<option value="n' + i +
-      '" ' + (selected === node.id ? 'selected' : '') + '>' + esc(node.id) + (node.domain ? ' · ' + esc(node.domain) : '') + '</option>').join('') +
-    '</optgroup><optgroup label="Rods">' + model.edges.map((edge, i) => '<option value="e' + i + '" ' + (edgeSelected === i ? 'selected' : '') + '>' +
+  const pickOptions = '<option value="">Choose an object…</option><optgroup label="Joints">' + model.nodes.map((node, i) =>
+      '<option value="n' + i +
+      '" ' + (selected === node.id ? 'selected' : '') + '>' + esc(node.id) + (node.domain ? ' · ' + esc(node.domain) : '') + '</option>')
+    .join('') +
+    '</optgroup><optgroup label="Rods">' + model.edges.map((edge, i) => '<option value="e' + i + '" ' + (edgeSelected === i ? 'selected' :
+        '') + '>' +
       esc(edge.a) + ' — ' + esc(edge.b) + '</option>').join('') + '</optgroup>';
   let props = '';
   if (n) {
     props = '<form id="joint-form" class="editor-box"><h3 class="form-label">Joint ' + esc(n.id) +
       '</h3><label>Domain<input id="domain-value" maxlength="128" value="' + esc(n.domain || '') +
-      '" placeholder="e.g. a or a*"></label><label class="inline-check"><input id="pin-value" type="checkbox" ' + (n.pinned ? 'checked' : '') +
+      '" placeholder="e.g. a or a*"></label><label class="inline-check"><input id="pin-value" type="checkbox" ' + (n.pinned ? 'checked' :
+        '') +
       '>Pin joint in metric simulation</label><div class="form-buttons"><button class="button primary">Save joint</button><button id="delete-joint" type="button" class="button subtle danger-button">Delete joint</button></div></form>';
   } else if (e) {
     props = '<form id="rod-form" class="editor-box"><h3 class="form-label">Rod ' + esc(e.a) + ' — ' + esc(e.b) +
@@ -416,10 +386,12 @@ function renderEditor() {
       '"></label><p class="edit-hint">Length zero permanently joins both sites.</p><div class="form-buttons"><button class="button primary">Save rod</button><button id="delete-rod" type="button" class="button subtle danger-button">Delete rod</button></div></form>';
   }
   panel.innerHTML = '<div class="panel-head"><span class="panel-symbol">' + icon('pencil') +
-    '</span><h2>Linkage editor</h2></div><p class="panel-copy">' + esc(editorHint()) + '</p><div class="editor-tools">' + tool('select', 'pointer',
+    '</span><h2>Linkage editor</h2></div><p class="panel-copy">' + esc(editorHint()) + '</p><div class="editor-tools">' + tool('select',
+      'pointer',
       'Select') + tool('add', 'plus', 'Add joint') + tool('link', 'link', 'Add rod') + '<button id="options-btn">' + icon('layers') +
-    'Settings</button></div><div class="editor-box"><label>Selected object<select id="object-pick">' + pickOptions + '</select></label></div>' +
-    props + statusBlock();
+    'Settings</button></div><div class="editor-box"><label>Selected object<select id="object-pick">' + pickOptions +
+    '</select></label></div>' +
+    props;
   panel.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => {
     editTool = b.dataset.tool;
     pendingLink = null;
@@ -477,11 +449,13 @@ function renderEditor() {
 
 function editSettings() {
   dialog('Construction settings',
-    '<form id="settings-form" class="editor-box"><label>Construction name<input required id="name-value" maxlength="240" value="' + esc(model
-    .name) + '"></label><label>Current overlap groups<textarea id="group-value" rows="5" spellcheck="false">' + esc(JSON.stringify(model.overlaps,
+    '<form id="settings-form" class="editor-box"><label>Construction name<input required id="name-value" maxlength="240" value="' + esc(
+      model
+      .name) + '"></label><label>Current overlap groups<textarea id="group-value" rows="5" spellcheck="false">' + esc(JSON.stringify(model
+      .overlaps,
       null, 2)) +
     '</textarea></label><p class="edit-hint">Use a JSON list of joint-ID lists. For example, [["A","A1"]]. Zero-length rods always join their endpoints. Editing sets the state directly.</p><p id="setting-feedback" class="edit-hint" role="alert"></p><div class="form-buttons"><button class="button primary">Save settings</button></div></form>'
-    );
+  );
   $('settings-form').onsubmit = ev => {
     ev.preventDefault();
     try {
@@ -506,17 +480,44 @@ function renderCanvas() {
   if (width < 1 || height < 1) return;
   if (!camera) camera = cameraFor(model.nodes, width, height);
   board.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+  const snap = mode === 'simulate' ? gesture?.snap || keySnap : null;
+  const held = gesture?.node || selected;
+  const heldGroup = analysis.groups.find(g => g.includes(held)) || [];
+  const eligible = [];
+  if (gesture?.dragged && mode === 'simulate')
+    for (const move of possible) {
+      if (move.type !== 'merge' || !move.allowed) continue;
+      if (heldGroup.includes(move.a)) eligible.push(move.b);
+      else if (heldGroup.includes(move.b)) eligible.push(move.a);
+    }
+  const hint = mode === 'simulate' && analysis.metricRealized && !gesture && !selected && !modified && preset === starterId ? {
+    a: 'A1',
+    b: 'A2'
+  } : null;
   board.innerHTML = drawDiagram(model, width, height, camera, {
-    move: mode === 'simulate' ? chosen() : null,
-    selected,
+    selected: held,
     edgeSelected,
     edit: mode === 'edit',
-    groups: analysis.groups
+    groups: analysis.groups,
+    interactive: true,
+    snap,
+    eligible,
+    suggestion: hint,
+    keyboard: !!keySnap && !gesture
   });
-  const note = mode === 'edit' ? editorHint() : !analysis.metricRealized ? 'Schematic state · metric dragging is unavailable' : liveNote || (model
-    .nodes.length ? 'Drag a joint to flex the linkage.' : '');
-  $('canvas-note').innerHTML = note ? icon(mode === 'edit' ? 'pencil' : analysis.metricRealized ? 'hand' : 'info') + esc(note) : '';
+  board.classList.toggle('dragging', !!gesture?.dragged);
+  const frame = $('canvas-frame');
+  if (snap) frame.dataset.snapReady = snap.b;
+  else delete frame.dataset.snapReady;
+  const note = mode === 'edit' ? editorHint() : !analysis.metricRealized ?
+    'Schematic state · choose a construction for a draggable starting pose.' :
+    snap ? (gesture ? 'Release to bind ' : 'Press Enter to bind ') + snap.a + ' and ' + snap.b :
+    gesture?.detached ? 'Site released · keep dragging to separate' : gesture?.node && gesture.dragged ?
+    'Move toward a matching site, or release to stop.' : liveNote;
+  const noteElement = $('canvas-note');
+  if (noteElement.textContent !== note) noteElement.textContent = note;
 }
+
 const categorySelect = $('library-category');
 for (const category of [...new Set(constructions.map(c => c.category))]) {
   categorySelect.add(new Option(category, category));
@@ -527,13 +528,16 @@ function renderLibrary() {
   const filtered = constructions.filter(c => !categorySelect.value || c.category === categorySelect.value);
   $('examples').innerHTML = filtered.map(c => {
     const current = c.id === preset && !modified;
-    return '<button class="example ' + (current ? 'current' : '') + '" data-example="' + esc(c.id) + '" aria-label="Load ' + esc(c.title) + '">' +
-      '<span class="thumb"><svg viewBox="0 0 260 100" aria-hidden="true">' + drawDiagram(c.model, 260, 100, cameraFor(c.model.nodes, 260, 100,
+    return '<button class="example ' + (current ? 'current' : '') + '" data-example="' + esc(c.id) + '" aria-label="Load ' + esc(c
+        .title) + '">' +
+      '<span class="thumb"><svg viewBox="0 0 260 100" aria-hidden="true">' + drawDiagram(c.model, 260, 100, cameraFor(c.model.nodes,
+        260, 100,
         true), {
         mini: true
       }) + '</svg>' + (current ? '<span class="active-stamp">Loaded</span>' : '') +
       '</span><span class="example-body"><span class="example-source">' + esc(c.figure) + ' · ' + esc(c.category) +
-      '</span><span class="example-title">' + esc(c.title) + icon('arrow-up-right') + '</span><span class="example-description">' + esc(c
+      '</span><span class="example-title">' + esc(c.title) + icon('arrow-up-right') + '</span><span class="example-description">' + esc(
+        c
         .description) + '</span></span></button>';
   }).join('');
   document.querySelectorAll('[data-example]').forEach(b => b.onclick = () => {
@@ -549,8 +553,9 @@ function renderLibrary() {
       library: true
     });
     persist();
+    if ($('library').open) $('library').close();
     $('workspace').scrollIntoView({
-      behavior: 'smooth'
+      block: 'start'
     });
     toast('Loaded ' + c.title + '.');
   });
@@ -594,6 +599,10 @@ const resize = new ResizeObserver(() => {
 resize.observe($('canvas-frame'));
 
 function setSelected(n) {
+  if (selected !== n.id) {
+    keySnap = null;
+    keyProbe = null;
+  }
   selected = n.id;
   edgeSelected = -1;
   liveNote = 'Joint ' + n.id + (n.domain ? ' · Domain ' + n.domain : ' · Inert hinge') + (n.pinned ? ' · Pinned' : '');
@@ -667,39 +676,73 @@ function world(ev) {
   const p = point(ev);
   return fromPixel(p.x, p.y, width, height, camera);
 }
+
+function localProbe(id) {
+  return createSnapProbe(model, id, {
+    isVisible: node => {
+      if (!camera) return false;
+      const x = (node.x - camera.x) * camera.scale + width / 2;
+      const y = (node.y - camera.y) * camera.scale + height / 2;
+      return x > 15 && y > 15 && x < width - 15 && y < height - 15;
+    }
+  });
+}
+
+function targetForPointer(g, p) {
+  // Preserve the initial grab offset, including individual handles fanned
+  // around overlapping sites. Their actual metric position is the center.
+  return {
+    x: g.jointStart.x + (p.x - g.start.x) / camera.scale,
+    y: g.jointStart.y + (p.y - g.start.y) / camera.scale
+  };
+}
+
 board.addEventListener('pointerdown', ev => {
-  if (!ev.isPrimary || ev.button !== 0 || !camera) return;
-  const ji = ev.target.closest('[data-joint]'),
-    ei = ev.target.closest('[data-edge]');
-  const n = ji ? model.nodes[+ji.dataset.joint] : null;
-  if (mode === 'edit' && !n && ei) {
-    edgeSelected = Number(ei.dataset.edge);
+  if (gesture || !ev.isPrimary || ev.button !== 0 || !camera) return;
+  const hit = ev.target.closest('[data-joint]'),
+    edge = ev.target.closest('[data-edge]');
+  const node = hit ? model.nodes[Number(hit.dataset.joint)] : null;
+  if (mode === 'edit' && !node && edge) {
     selected = null;
+    edgeSelected = Number(edge.dataset.edge);
     renderPanel();
     renderCanvas();
     return;
   }
+  keySnap = null;
+  keyProbe = null;
   const p = point(ev);
   gesture = {
     id: ev.pointerId,
-    node: n?.id,
+    node: node?.id,
     start: p,
     last: p,
+    jointStart: node ? {
+      x: node.x,
+      y: node.y
+    } : null,
     oldCamera: {
       ...camera
     },
     original: null,
+    moved: false,
     dragged: false,
-    moved: false
+    snap: null,
+    splitTried: false,
+    detached: false,
+    probe: node && mode === 'simulate' && analysis.metricRealized ? localProbe(node.id) : null
   };
   board.setPointerCapture(ev.pointerId);
 });
-board.addEventListener('pointermove', ev => {
-  if (!gesture || gesture.id !== ev.pointerId) return;
-  const g = gesture,
-    p = point(ev);
+
+function updateGesture(ev) {
+  const g = gesture;
+  if (!g || g.id !== ev.pointerId) return;
+  const p = point(ev);
   if (!g.dragged && Math.hypot(p.x - g.start.x, p.y - g.start.y) < 4) return;
+  if (g.dragged && g.last.x === p.x && g.last.y === p.y) return;
   g.dragged = true;
+  g.last = p;
   if (!g.node) {
     if (mode === 'edit' && editTool === 'add') return;
     camera.x = g.oldCamera.x - (p.x - g.start.x) / camera.scale;
@@ -707,84 +750,189 @@ board.addEventListener('pointermove', ev => {
     renderCanvas();
     return;
   }
-  if (mode === 'edit' && editTool !== 'select' || mode === 'simulate' && !analysis.metricRealized) return;
-  const n = model.nodes.find(n => n.id === g.node);
+  if ((mode === 'edit' && editTool !== 'select') || (mode === 'simulate' && !g.probe)) return;
+  const n = model.nodes.find(node => node.id === g.node);
   if (!n) return;
   if (!g.original) g.original = snapshot();
-  const pos = world(ev);
+  const pos = targetForPointer(g, p);
   if (mode === 'simulate') {
     if (n.pinned) return;
-    g.moved = dragJoint(model, n.id, pos.x, pos.y) || g.moved;
+    if (!g.splitTried) {
+      // A legal split only peels away the handle explicitly dragged. Strong
+      // two-site bonds continue to move as a single mechanical vertex.
+      g.splitTried = true;
+      const next = pullApart(model, g.node, pos.x, pos.y);
+      if (next) {
+        model = next;
+        g.probe = localProbe(g.node);
+        g.detached = true;
+        g.moved = true;
+        analysis = assess(model);
+      }
+    }
+    g.moved = g.probe.drag(model, pos.x, pos.y) || g.moved;
+    const previousTarget = g.snap?.b;
+    const radius = (previousTarget ? 31 : 25) / camera.scale;
+    g.snap = null;
+    if (g.moved && !g.detached) {
+      const held = model.nodes.find(node => node.id === g.node);
+      // The cursor also has to be at the contact. A pinned or constrained
+      // handle can lag far behind the pointer at the edge of its travel.
+      if (Math.hypot(held.x - pos.x, held.y - pos.y) <= radius * 1.35) {
+        const fit = g.probe(model, radius, previousTarget);
+        if (fit) {
+          const partner = model.nodes.find(node => node.id === fit.b);
+          if (fit.passive || Math.hypot(pos.x - partner.x, pos.y - partner.y) <= radius * 1.45) g.snap = fit;
+        }
+      }
+    }
   } else {
-    // Free redesign moves all permanently coincident sites together and resets incident rest lengths.
     const group = topology({
       ...model,
       overlaps: []
-    }).groups.find(g => g.includes(n.id)) || [n.id];
-    const dx = pos.x - n.x,
-      dy = pos.y - n.y,
-      ids = new Set(group);
-    model.nodes.forEach(p => {
-      if (ids.has(p.id)) {
-        p.x += dx;
-        p.y += dy;
+    }).groups.find(group => group.includes(n.id)) || [n.id];
+    const ids = new Set(group),
+      dx = pos.x - n.x,
+      dy = pos.y - n.y;
+    model.nodes.forEach(j => {
+      if (ids.has(j.id)) {
+        j.x += dx;
+        j.y += dy;
       }
     });
-    const byId = new Map(model.nodes.map(p => [p.id, p]));
+    const lookup = new Map(model.nodes.map(j => [j.id, j]));
     model.edges.forEach(e => {
       if (e.length > 0 && (ids.has(e.a) || ids.has(e.b))) {
-        const u = byId.get(e.a),
-          v = byId.get(e.b);
-        e.length = Math.max(Number.EPSILON, Math.hypot(u.x - v.x, u.y - v.y));
+        const a = lookup.get(e.a),
+          b = lookup.get(e.b);
+        e.length = Math.max(Number.EPSILON, Math.hypot(a.x - b.x, a.y - b.y));
       }
     });
     g.moved = true;
   }
-  g.last = p;
   renderCanvas();
-});
+}
+board.addEventListener('pointermove', updateGesture);
+
+function cancelGesture() {
+  if (!gesture) return;
+  const g = gesture;
+  gesture = null;
+  if (g.original) model = g.original.model;
+  camera = g.oldCamera;
+  if (board.hasPointerCapture(g.id)) board.releasePointerCapture(g.id);
+  refresh();
+}
 
 function endGesture(ev) {
   if (!gesture || gesture.id !== ev.pointerId) return;
+  if (ev.type === 'pointercancel') {
+    cancelGesture();
+    return;
+  }
+  updateGesture(ev); // A final pointer sample can be delivered only on up.
   const g = gesture;
   gesture = null;
   if (board.hasPointerCapture(ev.pointerId)) board.releasePointerCapture(ev.pointerId);
   if (g.moved && g.original) {
+    if (g.snap) model = g.snap.model;
     pushUndo(g.original);
     modified = true;
+    selected = null;
+    edgeSelected = -1;
+    liveNote = g.snap ? g.snap.a + ' and ' + g.snap.b + ' bound.' : g.detached ? 'Released ' + g.node + '.' : '';
     refresh({
       library: true
     });
     persist();
     return;
   }
-  if (ev.type === 'pointercancel') return;
   if (g.dragged) {
-    if (g.node && mode === 'simulate' && !analysis.metricRealized) toast('The current drawing is schematic. Undo or change its coordinates in Edit.');
+    renderCanvas();
     return;
   }
   if (g.node) {
-    const n = model.nodes.find(p => p.id === g.node);
+    const n = model.nodes.find(node => node.id === g.node);
     if (n) handleJoint(n);
   } else if (mode === 'edit' && editTool === 'add') addJoint(world(ev));
-  else if (mode === 'edit') {
+  else {
     selected = null;
     edgeSelected = -1;
     pendingLink = null;
+    liveNote = '';
     renderPanel();
     renderCanvas();
   }
 }
 board.addEventListener('pointerup', endGesture);
 board.addEventListener('pointercancel', endGesture);
-board.addEventListener('keydown', ev => {
-  if (!['Enter', ' '].includes(ev.key)) return;
-  const target = ev.target.closest('[data-joint]');
-  if (target) {
+board.addEventListener('lostpointercapture', ev => {
+  if (gesture?.id === ev.pointerId) cancelGesture();
+});
+window.addEventListener('blur', cancelGesture);
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' && gesture) {
     ev.preventDefault();
-    handleJoint(model.nodes[+target.dataset.joint]);
+    cancelGesture();
   }
 });
+board.addEventListener('keydown', ev => {
+  if (gesture) return;
+  const target = ev.target.closest('[data-joint]');
+  const n = target ? model.nodes[Number(target.dataset.joint)] : model.nodes.find(i => i.id === selected);
+  if (!n) return;
+  const dirs = {
+    ArrowUp: [0, -1],
+    ArrowLeft: [-1, 0],
+    ArrowDown: [0, 1],
+    ArrowRight: [1, 0]
+  };
+  if (!dirs[ev.key] && ev.key !== 'Enter' && ev.key !== ' ') return;
+  ev.preventDefault();
+  const index = model.nodes.indexOf(n);
+  const focusJoint = () => board.querySelector('[data-joint="' + index + '"]')?.focus({
+    preventScroll: true
+  });
+  if (!dirs[ev.key]) {
+    if (mode === 'simulate' && keySnap && selected === n.id) {
+      updateModel(keySnap.model);
+      liveNote = 'Sites bound.';
+      renderCanvas();
+    } else handleJoint(n);
+    focusJoint();
+    return;
+  }
+  if (mode !== 'simulate' || !analysis.metricRealized || n.pinned) return;
+  if (selected !== n.id || !keyProbe) {
+    keyProbe = localProbe(n.id);
+    keySnap = null;
+  }
+  selected = n.id;
+  const delta = (ev.shiftKey ? 22 : 6) / camera.scale;
+  const [dx, dy] = dirs[ev.key];
+  const dest = {
+      x: n.x + dx * delta,
+      y: n.y + dy * delta
+    },
+    prior = snapshot();
+  const split = pullApart(model, n.id, dest.x, dest.y);
+  if (split) {
+    model = split;
+    keyProbe = localProbe(n.id);
+  }
+  const moved = split || keyProbe.drag(model, dest.x, dest.y);
+  if (moved) {
+    pushUndo(prior);
+    modified = true;
+  }
+  keySnap = split ? null : keyProbe(model, 25 / camera.scale, keySnap?.b);
+  refresh({
+    library: true
+  });
+  if (moved) persist();
+  focusJoint();
+});
+
 $('new-btn').onclick = () => {
   pushUndo(snapshot());
   model = {
@@ -835,7 +983,8 @@ $('share-btn').onclick = async () => {
       await navigator.clipboard.writeText(url);
       toast('Copied a link to this state.');
     } catch {
-      dialog('Link to this state', '<label class="field">Copy this URL<input id="share-url" readonly value="' + esc(url) + '"></label>');
+      dialog('Link to this state', '<label class="field">Copy this URL<input id="share-url" readonly value="' + esc(url) +
+      '"></label>');
       $('share-url').select();
     }
   } catch (error) {
@@ -863,21 +1012,55 @@ document.addEventListener('keydown', ev => {
   if (document.querySelector('dialog[open]') || ev.target.closest('input,textarea,select,[contenteditable]')) return;
   if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') {
     ev.preventDefault();
-    travel(ev.shiftKey ? 'redo' : 'undo');
+    if (gesture) cancelGesture();
+    else travel(ev.shiftKey ? 'redo' : 'undo');
   }
 });
-const links = [...document.querySelectorAll('.navlink')];
-new IntersectionObserver(entries => {
-  for (const e of entries)
-    if (e.target.id === 'library') {
-      const area = e.isIntersecting && e.boundingClientRect.top < window.innerHeight * .6 ? 'library' : 'workspace';
-      links.forEach(a => a.classList.toggle('active', a.dataset.area === area));
-    }
-}, {
-  rootMargin: '0px 0px -30% 0px',
-  threshold: [0, .15, .5, 1]
-}).observe($('library'));
-links.forEach(a => a.onclick = () => links.forEach(b => b.classList.toggle('active', b === a)));
+const library = $('library');
+
+function openLibrary() {
+  renderLibrary();
+  library.showModal();
+}
+$('library-btn').onclick = openLibrary;
+$('choose-btn').onclick = openLibrary;
+$('close-library').onclick = () => library.close();
+library.addEventListener('click', e => {
+  if (e.target === library) {
+    const r = library.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) library.close();
+  }
+});
+const fileMenu = $('file-menu');
+document.addEventListener('click', e => {
+  if (!fileMenu.contains(e.target) || e.target.closest('.file-popover button')) fileMenu.open = false;
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') fileMenu.open = false;
+});
+try {
+  const v1 = JSON.parse(localStorage.getItem('chemical-linkages.lab.v1'));
+  if (v1?.model) {
+    const old = normalizeLinkage(v1.model);
+    const restore = document.createElement('button');
+    restore.innerHTML = icon('history') + 'Restore earlier workspace';
+    restore.onclick = () => {
+      if (updateModel(clone(old), {
+          detach: true,
+          fit: true
+        })) {
+        preset = constructions.find(c => c.id === v1.preset)?.id || null;
+        refresh({
+          library: true
+        });
+        persist();
+        toast('Restored earlier workspace.');
+      }
+    };
+    fileMenu.querySelector('.file-popover').append(restore);
+  }
+} catch {
+  /* An old draft may not be available. */ }
 try {
   refresh({
     fit: true,

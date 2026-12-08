@@ -60,3 +60,29 @@ test('example, guided step, and edited geometry get reproducible share URLs',()=
   assert.deepEqual(readLaunchState(shared).model,normalizeLinkage(copy));
   assert.throws(()=>readLaunchState(url+'?example=and-gate&step=99'));
 });
+
+import {paperFrame} from '../walkthrough.js';
+import {assess} from '../engine.js';
+test('every guided share link opens a draggable realization with distinct unbound groups',()=>{
+  for(const fixture of constructions) {
+    for(let step=0;step<=tours[fixture.id].length;step++) {
+      const {model,fitted}=paperFrame(fixture,step);
+      const state=assess(model);
+      assert.ok(fitted && state.valid && state.metricRealized,fixture.id+' step '+step);
+      const nodes=new Map(model.nodes.map(n=>[n.id,n]));
+      const locations=state.groups.map(g=>nodes.get(g[0]));
+      for(let i=0;i<locations.length;i++) for(let j=0;j<i;j++) {
+        assert.ok(Math.hypot(locations[i].x-locations[j].x,locations[i].y-locations[j].y)>1e-5);
+      }
+      assert.deepEqual(normalizeLinkage(readLaunchState(urlForState(model,'https://example.org/linkages/')).model),normalizeLinkage(model));
+    }
+  }
+});
+test('walkthroughs preserve a custom rod length or pin when previewing the topology',()=>{
+  const c=constructions.find(c=>c.id==='binding-sites'),m=structuredClone(c.model);
+  m.nodes[0].pinned=true;
+  const frame=paperFrame(c,1,m);
+  assert.equal(frame.fitted,false);
+  assert.equal(frame.model.nodes[0].pinned,true);
+  assert.deepEqual(frame.model.nodes,m.nodes);
+});

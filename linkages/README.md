@@ -2,9 +2,17 @@
 
 An interactive companion to *Molecular Machines from Topological Linkages* by Keenan Breik, Austin Luchsinger, and David Soloveichik. The simulator runs entirely in the browser. [Open the simulator](https://amluchsinger.github.io/linkages/) · [Read the paper](https://doi.org/10.4230/LIPIcs.DNA.27.7)
 
+## Drag, bind, and exchange partners
+
+The workspace opens on Example 1, **Binding and displacement**. Drag a filled a site toward the hollow a∗ site. A highlight shows when a complementary pair is close enough and the solver has found a valid contact. Release to bind. Drag the remaining filled site onto the pair to make a three-way overlap. Pull either filled handle away to complete a displacement. Undo reverses a whole gesture, including its geometry.
+
+During a drag the linkage follows the planar rigidity constraints. Aiming at a compatible partner temporarily steadies that target, so it stays within reach of the pointer. Contact is committed only after the solver finds a pose with coincident sites, preserved rod lengths and pins, an admissible collapsed graph, and a binding that can survive the step. Drag an inert hinge to bring a reactive tip into contact indirectly. Only fresh, visible approaches made by the mechanism you move can produce this cue. A near miss leaves the sites separate. A strong bond holds when you try to pull it apart on its own.
+
+**Constructions** opens the paper library. **File** holds import, export, sharing, and new construction. **Edit** changes the linkage. A paper walkthrough can open any of its 64 steps as a draggable numerical pose. Each pose realizes its prescribed overlap groups at the preset’s rod lengths. The sequence of groups is a topological witness. The individually fitted poses do not certify a continuous metric path between steps.
+
 ## Try a paper experiment
 
-- **Allostery.** Apply either diagonal contact. Inspect the proposed second contact to see which rod overbraces the collapsed graph. [Open Example 2](https://amluchsinger.github.io/linkages/?example=allostery)
+- **Allostery.** Drag either hollow site onto its complement. Once the first brace forms, the other contact would overbrace the collapsed graph. [Open Example 2](https://amluchsinger.github.io/linkages/?example=allostery)
 - **Displacement.** In the paper walkthrough, bind the first partner, introduce its competitor into a three-way overlap, and release the original partner. [Open Example 1](https://amluchsinger.github.io/linkages/?example=binding-sites)
 - **Logic.** Follow the release of the output flag after one input reaches the OR gate, or both inputs reach the AND gate. [Open the OR gate](https://amluchsinger.github.io/linkages/?example=or-gate) · [Open the AND gate](https://amluchsinger.github.io/linkages/?example=and-gate)
 - **Fueled motor.** The intact-fuel preset tests the order in which the two sides can dock. The split-fuel preset tests the two orders in which the products can leave. The two presets model each side of the D→E fuel-splitting primitive in Section 5.2. The explicitly expanded fuel mechanism in Section 5.3 is outside this release. [Intact fuel](https://amluchsinger.github.io/linkages/?example=motor-intact) · [Split fuel](https://amluchsinger.github.io/linkages/?example=motor-split)
@@ -19,9 +27,9 @@ Section 4.3 defines a topological state by an overlap partition. Contract the jo
 
 For a direct step, some maximal binding of the source partition must be contained in a binding of the target. For each source block and complementary domain pair, the required bond count is the smaller polarity count. The same number must be achievable within the intersections of that source block with the target blocks. Such a matching can be extended to a maximal target binding. This count test avoids enumerating every possible binding.
 
-The sidebar suggests elementary contacts and separations. **Test a target** accepts an arbitrary overlap partition or another exported state of the same topological construction. It checks the target's validity and direct reachability first. A decrease in the number of bonds of any domain disproves reachability in the strong-bond model. For up to nine permanent joint groups, the search attempts exhaustive partition enumeration and directed breadth-first search. Larger instances use a bounded search through elementary moves. State, time, and comparison limits keep the browser responsive. A witness consists of verified direct steps. An incomplete search returns an inconclusive result.
+Direct manipulation performs individual realized contacts and separations. **Test a target** accepts an arbitrary overlap partition or another exported state of the same topological construction. It checks the target's validity and direct reachability first. A decrease in the number of bonds of any domain disproves reachability in the strong-bond model. For up to nine permanent joint groups, the search attempts exhaustive partition enumeration and directed breadth-first search. Larger instances use a bounded search through elementary moves. State, time, and comparison limits keep the browser responsive. A witness consists of verified direct steps. An incomplete search returns an inconclusive result.
 
-The paper drawings are schematic redrawings with illustrative lengths. Walkthroughs display overlaps separately from rod geometry. Metric contact fitting is available from a realized drawing.
+The paper drawings are redrawings with illustrative lengths. The walkthrough switches between a numerical pose and the collapsed graph, and the target explorer can also display a schematic when a numerical pose is unavailable. To regenerate the paper poses, run `scripts/fit_walkthroughs.py` with Python, NumPy, SciPy and Node.js.
 
 ## Files and sharing
 

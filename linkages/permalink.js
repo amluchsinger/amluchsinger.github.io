@@ -2,6 +2,7 @@ import {constructions} from './library.js';
 import {tours} from './tours.js';
 import {normalizeLinkage,parseLinkage} from './io.js';
 import {topology} from './engine.js';
+import {paperFrame} from './walkthrough.js';
 
 function groupsKey(model,groups) {
   return JSON.stringify(topology(model,groups).groups);
@@ -23,24 +24,23 @@ export function readLaunchState(urlString) {
   const rawStep = url.searchParams.get('step') || '0';
   if (!/^\d+$/.test(rawStep) || Number(rawStep)>tours[id].length)
     throw new Error('This walkthrough step is outside the example.');
-  const step=Number(rawStep), model=structuredClone(fixture.model);
-  if(step) model.overlaps=structuredClone(tours[id][step-1].groups);
+  const step=Number(rawStep), model=paperFrame(fixture,step).model;
   return {model,preset:id,modified:step!==0};
 }
 
 export function urlForState(model,urlString) {
   const url=new URL(urlString);
   url.hash='';url.search='';
-  const norm=normalizeLinkage(model), graph=JSON.stringify({...norm,overlaps:[]});
-  for (const c of constructions) {
-    const prepared=normalizeLinkage(c.model);
-    if (JSON.stringify({...prepared,overlaps:[]})!==graph) continue;
-    const options=[c.model.overlaps,...tours[c.id].map(s=>s.groups)];
-    const wanted=groupsKey(norm,norm.overlaps);
-    const step=options.findIndex(g=>groupsKey(norm,g)===wanted);
-    if(step>=0) {
-      url.searchParams.set('example',c.id);
-      if(step)url.searchParams.set('step',String(step));
+  const norm = normalizeLinkage(model);
+  const sameDrawing = frame => JSON.stringify({...normalizeLinkage(frame),overlaps:[]}) === JSON.stringify({...norm,overlaps:[]});
+  for (const fixture of constructions) {
+    if (fixture.model.name !== norm.name || fixture.model.nodes.length !== norm.nodes.length) continue;
+    const wanted = groupsKey(norm,norm.overlaps);
+    const steps = [fixture.model.overlaps,...tours[fixture.id].map(s=>s.groups)];
+    for (let i=0; i<steps.length; i++) {
+      if (groupsKey(fixture.model,steps[i])!==wanted || !sameDrawing(paperFrame(fixture,i).model)) continue;
+      url.searchParams.set('example',fixture.id);
+      if (i) url.searchParams.set('step',String(i));
       return url.href;
     }
   }

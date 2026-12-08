@@ -43,7 +43,7 @@ function factor(rows, size) {
   return {basis,correction,maxError};
 }
 
-function setup(model,groups) {
+function setup(model,groups,touchingPair) {
   const byId = new Map(model.nodes.map(node => [node.id,node]));
   const groupAt = new Map(), points = [], rules = [];
   // Users can work in pixels, nanometers, or meters. Derive coincidence
@@ -65,22 +65,26 @@ function setup(model,groups) {
   const coincidenceTolerance = GEOM_EPS * unit;
   let reason = '';
   groups.forEach((group,g) => {
-    const first = byId.get(group[0]);
+    const fixedSite = group.map(id=>byId.get(id)).find(node=>node.pinned);
+    const first = fixedSite || byId.get(group[0]);
     points.push([first.x,first.y]);
-    let fixed = false;
     for (const id of group) {
       groupAt.set(id,g);
       const n = byId.get(id);
-      fixed ||= Boolean(n.pinned);
+      if (n.pinned && (n.x !== first.x || n.y !== first.y)) reason ||= 'Pinned sites in one overlap occupy different positions.';
       if (Math.hypot(n.x-first.x,n.y-first.y) > coincidenceTolerance) reason ||= 'An overlap is drawn at separate positions.';
     }
-    if (fixed) rules.push({kind:'pin',indices:[g],x:first.x,y:first.y});
+    if (fixedSite) rules.push({kind:'pin',indices:[g],x:first.x,y:first.y});
   });
 
   // A split directly after a topological merge may still be drawn at the
   // old coordinates. It is a diagram until its distinct joints are placed.
+  const touching = touchingPair?.map(id => groupAt.get(id));
   for (let i = 0; i < points.length && !reason; i++) {
     for (let j = 0; j < i; j++) {
+      // At contact or on the first instant of a displacement, the named
+      // groups can coincide while the binding partition is being changed.
+      if (touching && ((touching[0] === i && touching[1] === j) || (touching[1] === i && touching[0] === j))) continue;
       if (Math.hypot(points[i][0]-points[j][0],points[i][1]-points[j][1]) < coincidenceTolerance) {
         reason = 'Two distinct overlap groups are drawn at the same position.';
         break;
@@ -321,11 +325,40 @@ function writePoints(model,groups,vertices,p) {
   });
 }
 
-export function moveMetricJoint(model,groups,id,x,y) {
+// A mechanical drag may pass through other sites. Its saved endpoint still has
+// to realize the current partition. Check candidate endpoints during stepping,
+// so an unbound exact collision cannot leave the handle stuck on pointer-up.
+function hasUnassignedCoincidence(world,vertices) {
+  const local = new Map(vertices.map((v,i) => [v,i]));
+  const tolerance = GEOM_EPS*world.unit;
+  const positions = world.points.map(p=>[...p]);
+  return trial => {
+    for (const [index,i] of local) {
+      positions[index][0]=trial[2*i];
+      positions[index][1]=trial[2*i+1];
+    }
+    for (const i of vertices) {
+      const [x,y]=positions[i];
+      for (let j=0;j<positions.length;j++) {
+        if (i === j || (j>i && local.has(j))) continue;
+        const dx=positions[j][0]-x, dy=positions[j][1]-y;
+        if (Math.abs(dx)<tolerance && Math.abs(dy)<tolerance && Math.hypot(dx,dy)<tolerance) return true;
+      }
+    }
+    return false;
+  };
+}
+
+export function moveMetricJoint(model,groups,id,x,y,options={}) {
   if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
-  const world = setup(model,groups), selected = world.groupAt.get(id);
+  const world = setup(model,groups,options.touchingPair), selected = world.groupAt.get(id);
   if (world.reason || selected === undefined) return false;
+  const anchor = world.groupAt.get(options.anchor);
+  if (anchor !== undefined && anchor !== selected && !world.rules.some(r => r.kind === 'pin' && r.indices[0] === anchor)) {
+    world.rules.push({kind:'pin',indices:[anchor],x:world.points[anchor][0],y:world.points[anchor][1]});
+  }
   const {p,rules,vertices} = localComponent(world,selected);
+  const collides = hasUnassignedCoincidence(world,vertices);
   if (rules.some(r => r.kind === 'pin' && r.indices[0] === 0)) return false;
 
   let smallestRod = Infinity;
@@ -344,7 +377,13 @@ export function moveMetricJoint(model,groups,id,x,y) {
     let scale = Math.min(1,maxStep/largest);
     let next = null;
     for (let attempt = 0; attempt < 5; attempt++,scale /= 2) {
-      const trial = correctedTrial(p,delta,scale,rules,tolerance);
+      let trial = correctedTrial(p,delta,scale,rules,tolerance);
+      if (trial && collides(trial)) {
+        // Landing a little short keeps incompatible joints distinct even if
+        // the pointer is centered exactly on the other joint.
+        trial = correctedTrial(p,delta,scale*(1-1e-5),rules,tolerance);
+        if (trial && collides(trial)) trial = null;
+      }
       if (trial && Math.hypot(x-trial[0],y-trial[1])+tolerance < oldDistance) { next = trial; break; }
     }
     if (!next) break;
@@ -364,10 +403,20 @@ function concise(value) {
 // artificially pinned. Finite steps approximate a path through one branch of
 // the constraint manifold, but only the endpoint is checked. No reachability
 // or impossibility claim in the metric model follows from this local fit.
-export function fitMetricPair(model,current,target,a,b) {
-  const world = setup(model,current), i = world.groupAt.get(a), j = world.groupAt.get(b);
+export function fitMetricPair(model,current,target,a,b,options={}) {
+  const world = setup(model,current,[a,b]), i = world.groupAt.get(a), j = world.groupAt.get(b);
   if (world.reason || i === undefined || j === undefined || i === j) {
     return {status:'unavailable',residual:null,message:world.reason || 'Choose two distinct overlap groups.'};
+  }
+  const pinned = world.rules.filter(r=>r.kind === 'pin');
+  const firstPin = pinned.find(r=>r.indices[0]===i);
+  const secondPin = pinned.find(r=>r.indices[0]===j);
+  if (firstPin && secondPin && (firstPin.x !== secondPin.x || firstPin.y !== secondPin.y)) {
+    return {status:'inconclusive',residual:Math.hypot(firstPin.x-secondPin.x,firstPin.y-secondPin.y),
+      message:'Both contact sites are pinned at different positions.'};
+  }
+  if (options.keepTarget && !pinned.length) {
+    world.rules.push({kind:'pin',indices:[j],x:world.points[j][0],y:world.points[j][1]});
   }
   const {p,rules,vertices} = localComponent(world,i,j);
   const initial = p.slice();
@@ -375,7 +424,8 @@ export function fitMetricPair(model,current,target,a,b) {
   for (const rule of rules) if (rule.kind === 'rod') minRod = Math.min(minRod,rule.length);
   const tolerance = 1e-11 * (Number.isFinite(minRod) ? minRod : world.unit);
   const maxStep = minRod*0.10;
-  const deadline = performance.now()+450;
+  const deadline = performance.now()+(options.budgetMs ?? 450);
+  const maxTravel = options.maxTravel ?? Infinity;
   const gap = arr => Math.hypot(arr[2]-arr[0],arr[3]-arr[1]);
   let separation = gap(p);
   for (let step = 0; separation > tolerance && step < 120 && performance.now() < deadline; step++) {
@@ -388,6 +438,13 @@ export function fitMetricPair(model,current,target,a,b) {
     for (let attempt = 0; attempt < 6; attempt++,scale /= 2) {
       const trial = correctedTrial(p,delta,scale,rules,tolerance*.1);
       if (trial && gap(trial) < separation - tolerance*0.001) {
+        if (Number.isFinite(maxTravel)) {
+          let local = true;
+          for (let k = 0; k < trial.length; k += 2) {
+            if (Math.hypot(trial[k]-initial[k],trial[k+1]-initial[k+1]) > maxTravel) { local = false; break; }
+          }
+          if (!local) continue;
+        }
         for (let k = 0; k < p.length; k++) p[k] = trial[k];
         separation = gap(p);
         accepted = true;
@@ -402,11 +459,11 @@ export function fitMetricPair(model,current,target,a,b) {
 
   // Snap only after both centers are within tolerance, preferring an exactly
   // pinned endpoint. Check all original length, position, and angle constraints.
-  const pinned = rules.filter(r => r.kind === 'pin');
-  const atContact = pinned.find(r => r.indices[0] === 0 || r.indices[0] === 1);
+  const localPins = rules.filter(r => r.kind === 'pin');
+  const atContact = localPins.find(r => r.indices[0] === 0 || r.indices[0] === 1);
   p[0] = p[2] = atContact ? atContact.x : (p[0]+p[2])/2;
   p[1] = p[3] = atContact ? atContact.y : (p[1]+p[3])/2;
-  for (const r of pinned) {
+  for (const r of localPins) {
     const k = r.indices[0];
     p[2*k] = initial[2*k]; p[2*k+1] = initial[2*k+1];
   }
