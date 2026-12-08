@@ -1,3 +1,4 @@
+import {renderNotationKey} from './notation-guide.js';
 import {
   createSnapProbe,
   pullApart
@@ -129,6 +130,7 @@ let keyProbe = null,
   keySnap = null;
 const board = $('diagram'),
   panel = $('inspector');
+const picker = $('joint-picker');
 
 function persist() {
   try {
@@ -166,6 +168,7 @@ function pushUndo(previous) {
 }
 
 function resetSelection() {
+  closeJointPicker();
   keySnap = null;
   keyProbe = null;
   selected = null;
@@ -178,6 +181,7 @@ function refresh({
   fit = false,
   library = false
 } = {}) {
+  closeJointPicker();
   analysis = assess(model);
   possible = getMoves(model, 80);
   const active = constructions.find(c => c.id === preset);
@@ -275,12 +279,13 @@ const paper =
 
 function help() {
   dialog('Quick guide',
-    '<div class="dialog-copy"><h3>Bring the joints together</h3><p>Drag a filled binding site toward a hollow site with the same letter. A dashed ring marks a possible partner. A solid green ring and “Release to bind” appear when the solver has found an overlap. Release there to attach, or move away to keep flexing.</p><h3>Exchange partners</h3><p>Bring another matching site onto an occupied pair. When three sites meet, their handles fan out. Pull one of the two competing handles away to leave the other pair bound. Undo reverses the whole gesture.</p><h3>Keyboard controls</h3><p>Tab to a joint and use the arrow keys to move it. Hold Shift for larger steps. Press Enter when a contact is highlighted to bind. Escape cancels a pointer drag.</p><h3>Build and explore</h3><p>Edit changes the construction. File opens, saves, or shares a model. Analyze explains contacts and permits abstract state changes. Test a target checks multi-step reachability. Paper walkthroughs replay the constructions.</p><h3>About</h3><p>Adapted from the paper by Keenan Breik, Austin Luchsinger, and David Soloveichik (DNA 27, 2021), under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Mechanical motion uses <a href="https://x.st/linkages/" target="_blank" rel="noopener">Harold Cooper’s rigidity calculations</a> from the <a href="https://github.com/amluchsinger/chemical-linkages" target="_blank" rel="noopener">mechanical simulator</a>. ' +
+    '<div class="dialog-copy"><h3>Bring the joints together</h3><p>Drag a filled binding site toward a hollow site with the same letter. A dashed ring marks a possible partner. A solid green ring and “Release to bind” appear when the solver has found an overlap. Release there to attach, or move away to keep flexing.</p><h3>Exchange partners</h3><p>A bound pair appears as a filled dot inside its matching ring. Bring a second filled site onto the pair. Two dots inside one ring show the competing partners. Pull either small dot, or the end of its rod, to leave the other pair bound. You can also tap the symbol, choose a joint by name, then drag the symbol. Undo reverses the whole gesture.</p><h3>Keyboard controls</h3><p>Tab to a joint and use the arrow keys to move it. Joints sharing a symbol remain individually reachable with Tab. Hold Shift for larger steps. Press Enter when a contact is highlighted to bind. Escape cancels a pointer drag.</p><h3>Build and explore</h3><p>Edit changes the construction. File opens, saves, or shares a model. Analyze explains contacts and permits abstract state changes. Test a target checks multi-step reachability. Paper walkthroughs replay the constructions.</p><h3>About</h3><p>Adapted from the paper by Keenan Breik, Austin Luchsinger, and David Soloveichik (DNA 27, 2021), under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Mechanical motion uses <a href="https://x.st/linkages/" target="_blank" rel="noopener">Harold Cooper’s rigidity calculations</a> from the <a href="https://github.com/amluchsinger/chemical-linkages" target="_blank" rel="noopener">mechanical simulator</a>. ' +
     paper + '</p></div>');
 }
 $('guide-btn').onclick = help;
 $('legend-btn').onclick = () => dialog('Reading the linkage',
-  '<div class="dialog-copy"><p>Solid rods hold a fixed length. A small neutral circle is a hinge. Filled and hollow sites with the same letter are complementary. A dashed ring highlights a potential partner while you drag. The green snap cue appears for an attainable contact.</p><p>Bound sites share a position. Their handles fan outward so you can select each site individually. A thin triangle marks a pinned joint.</p><p>A green dotted bridge between distant joints marks a schematic overlap. Open a construction from the library to restore its starting geometry.</p></div>'
+  '<div class="dialog-copy">' + renderNotationKey() +
+  '<p>One filled dot inside its complementary ring represents a bound pair. Two dots inside one ring show a three-way contact with two possible partners and one bond. Adjacent site symbols belong to a joint carrying several sites. Each site can carry its own bond.</p><p>During displacement, several joints can share a position. Tap a shared symbol to see its participants. To pull a particular joint away, grab its dot or the end of its rod. You can also choose its name and drag the shared symbol.</p><p>A solid rod has fixed length. A small neutral circle is a hinge. A triangle marks a pin. A green snap cue appears when two joints can bind.</p></div>'
   );
 
 function countBonds() {
@@ -590,6 +595,7 @@ const resize = new ResizeObserver(() => {
   if (!gesture) {
     const r = board.getBoundingClientRect();
     if (Math.abs(width - r.width) > .5 || Math.abs(height - r.height) > .5) {
+      closeJointPicker();
       camera = null;
       zoomFactor = 1;
       renderCanvas();
@@ -688,9 +694,88 @@ function localProbe(id) {
   });
 }
 
+function highlightArm(index) {
+  board.querySelectorAll('[data-arm-joint]').forEach(arm => {
+    arm.classList.toggle('inspect-arm', arm.dataset.armJoint === String(index));
+  });
+}
+
+function closeJointPicker() {
+  if (picker.hidden) return;
+  picker.hidden = true;
+  picker.replaceChildren();
+  highlightArm(-1);
+}
+
+function focusJointByIndex(index) {
+  board.querySelector('[data-joint="' + index + '"]')?.focus({preventScroll:true});
+}
+
+function showJointPicker(indices, p) {
+  const choices = indices.map(index => {
+    const n = model.nodes[index];
+    const domain = n.domain ? n.domain.replace(/\*$/, '∗') : 'inert';
+    return '<button type="button" data-pick-joint="' + index + '" aria-label="Choose joint ' +
+      esc(n.id) + ', ' + esc(domain) + '"><span>' + esc(n.id) + '</span><small>' +
+      esc(domain) + (n.pinned ? ' · pinned' : '') + '</small></button>';
+  }).join('');
+  picker.innerHTML = '<div class="pick-heading"><strong id="pick-heading">Choose a joint</strong>' +
+    '<button type="button" data-pick-close aria-label="Close joint chooser">×</button></div>' +
+    '<div class="pick-options">' + choices + '</div>';
+  picker.hidden = false;
+  const inset = 7, shift = 18;
+  const px = Math.min(Math.max(p.x + shift, inset), width - picker.offsetWidth - inset);
+  const py = p.y + shift + picker.offsetHeight < height - inset ? p.y + shift : p.y - shift - picker.offsetHeight;
+  picker.style.left = Math.max(inset, px) + 'px';
+  picker.style.top = Math.max(inset, py) + 'px';
+  const current = picker.querySelector('[data-pick-joint="' + model.nodes.findIndex(n => n.id === selected) + '"]');
+  (current || picker.querySelector('[data-pick-joint]'))?.focus({preventScroll:true});
+}
+
+picker.addEventListener('click', ev => {
+  const choice = ev.target.closest('[data-pick-joint]');
+  if (!choice && !ev.target.closest('[data-pick-close]')) return;
+  closeJointPicker();
+  if (!choice) {board.focus({preventScroll:true});return;}
+  const index = Number(choice.dataset.pickJoint);
+  const node = model.nodes[index];
+  if (!node) return;
+  handleJoint(node);
+  if (mode === 'simulate') {
+    liveNote = 'Joint ' + node.id + ' selected. Drag the shared symbol or use the arrow keys.';
+    renderCanvas();
+  }
+  focusJointByIndex(index);
+  highlightArm(index);
+});
+function previewChoice(event) {
+  const button = event.target.closest('[data-pick-joint]');
+  if (button) highlightArm(Number(button.dataset.pickJoint));
+}
+picker.addEventListener('pointerover', previewChoice);
+picker.addEventListener('focusin', previewChoice);
+board.addEventListener('focusin', ev => {
+  const target = ev.target.closest('[data-joint]');
+  if (!target || !target.matches(':focus-visible') || gesture || keySnap) return;
+  const index = Number(target.dataset.joint);
+  highlightArm(index);
+  const node = model.nodes[index];
+  if (node) $('canvas-note').textContent = 'Joint ' + node.id + (node.domain ? ' · ' + node.domain : ' · Inert hinge');
+});
+document.addEventListener('pointerdown', ev => {
+  if (!picker.hidden && !picker.contains(ev.target)) closeJointPicker();
+}, true);
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' && !picker.hidden) {
+    ev.preventDefault();
+    closeJointPicker();
+    board.focus({preventScroll:true});
+  }
+});
+
 function targetForPointer(g, p) {
-  // Preserve the initial grab offset, including individual handles fanned
-  // around overlapping sites. Their actual metric position is the center.
+  // Grabbing a rod tip or an offset site slot keeps its true joint center
+  // at the same relative distance from the pointer.
   return {
     x: g.jointStart.x + (p.x - g.start.x) / camera.scale,
     y: g.jointStart.y + (p.y - g.start.y) / camera.scale
@@ -699,9 +784,19 @@ function targetForPointer(g, p) {
 
 board.addEventListener('pointerdown', ev => {
   if (gesture || !ev.isPrimary || ev.button !== 0 || !camera) return;
-  const hit = ev.target.closest('[data-joint]'),
-    edge = ev.target.closest('[data-edge]');
-  const node = hit ? model.nodes[Number(hit.dataset.joint)] : null;
+  const hit = ev.target.closest('[data-joint]');
+  const arm = ev.target.closest('[data-arm-joint]');
+  const dot = ev.target.closest('[data-dot-joint]');
+  const edge = ev.target.closest('[data-edge]');
+  const memberData = ev.target.closest('[data-members]')?.dataset.members;
+  const members = memberData ? memberData.trim().split(/\s+/).map(Number) : [];
+  const shared = members.length > 1;
+  // Mobile browsers otherwise focus the tapped SVG after its chooser opens.
+  if (shared) ev.preventDefault();
+  const named = shared ? members.find(i => model.nodes[i].id === selected) : undefined;
+  const explicit = arm ? Number(arm.dataset.armJoint) : dot ? Number(dot.dataset.dotJoint) : undefined;
+  const index = arm ? explicit : named ?? explicit ?? (hit ? Number(hit.dataset.joint) : members[0]);
+  const node = model.nodes[index];
   if (mode === 'edit' && !node && edge) {
     selected = null;
     edgeSelected = Number(edge.dataset.edge);
@@ -715,6 +810,7 @@ board.addEventListener('pointerdown', ev => {
   gesture = {
     id: ev.pointerId,
     node: node?.id,
+    members,
     start: p,
     last: p,
     jointStart: node ? {
@@ -728,7 +824,9 @@ board.addEventListener('pointerdown', ev => {
     moved: false,
     dragged: false,
     snap: null,
-    splitTried: false,
+    // A plain center drag carries the entire overlap. Pulling an identified
+    // participant (rod tip or prior choice) can perform a displacement.
+    splitTried: shared && explicit === undefined && named === undefined,
     detached: false,
     probe: node && mode === 'simulate' && analysis.metricRealized ? localProbe(node.id) : null
   };
@@ -851,6 +949,10 @@ function endGesture(ev) {
     renderCanvas();
     return;
   }
+  if (g.members.length > 1) {
+    showJointPicker(g.members, point(ev));
+    return;
+  }
   if (g.node) {
     const n = model.nodes.find(node => node.id === g.node);
     if (n) handleJoint(n);
@@ -890,9 +992,7 @@ board.addEventListener('keydown', ev => {
   if (!dirs[ev.key] && ev.key !== 'Enter' && ev.key !== ' ') return;
   ev.preventDefault();
   const index = model.nodes.indexOf(n);
-  const focusJoint = () => board.querySelector('[data-joint="' + index + '"]')?.focus({
-    preventScroll: true
-  });
+  const focusJoint = () => focusJointByIndex(index);
   if (!dirs[ev.key]) {
     if (mode === 'simulate' && keySnap && selected === n.id) {
       updateModel(keySnap.model);

@@ -4,7 +4,11 @@ An interactive companion to *Molecular Machines from Topological Linkages* by Ke
 
 ## Drag, bind, and exchange partners
 
-The workspace opens on Example 1, **Binding and displacement**. Drag a filled a site toward the hollow a∗ site. A highlight shows when a complementary pair is close enough and the solver has found a valid contact. Release to bind. Drag the remaining filled site onto the pair to make a three-way overlap. Pull either filled handle away to complete a displacement. Undo reverses a whole gesture, including its geometry.
+The workspace opens on Example 1, **Binding and displacement**. Drag a filled site toward its hollow complement. A highlight shows when a complementary pair is close enough and the solver has found a valid contact. Release to bind. Drag the remaining filled site onto the pair to make a three-way overlap. Pull either of the two dots inside the ring, or grab its rod tip, to complete a displacement. You can also tap the shared symbol and choose a member to drag. Undo reverses a whole gesture, including its geometry.
+
+A free site is a filled dot or an open circle. A complementary pair that binds is drawn at one joint as a dot centered inside a ring. In the three-way intermediate in Example 1, two small dots fit inside the shared ring. There is one bond, and either competing site can hold it. A joint carrying multiple sites through zero-length links displays those sites side by side. Each occupied site gets its own dot inside its ring. [One bound pair](https://amluchsinger.github.io/linkages/?example=binding-sites&step=1) · [A doubly bound multi-site joint](https://amluchsinger.github.io/linkages/?example=multiple-sites&step=2)
+
+![A free dot and ring, one bound pair, and a multi-site joint with one or both sites bound](images/bond-notation.png)
 
 During a drag the linkage follows the planar rigidity constraints. Aiming at a compatible partner temporarily steadies that target, so it stays within reach of the pointer. Contact is committed only after the solver finds a pose with coincident sites, preserved rod lengths and pins, an admissible collapsed graph, and a binding that can survive the step. Drag an inert hinge to bring a reactive tip into contact indirectly. Only fresh, visible approaches made by the mechanism you move can produce this cue. A near miss leaves the sites separate. A strong bond holds when you try to pull it apart on its own.
 

@@ -8,6 +8,7 @@
   <title>Linkage Lab · Chemical linkages</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./notation-guide.css">
 </head>
 <body>
   <header class="masthead">
@@ -52,6 +53,7 @@
         <div class="canvas" id="canvas-frame">
           <svg id="diagram" tabindex="0" role="group" aria-label="Interactive linkage. Drag joints to move. Use arrow keys to move a selected joint and Enter to bind." xmlns="http://www.w3.org/2000/svg"></svg>
           <div class="zoom-controls"><button id="zoom-in" class="icon-button" aria-label="Zoom in" title="Zoom in"><i data-icon="plus"></i></button><button id="zoom-out" class="icon-button" aria-label="Zoom out" title="Zoom out"><i data-icon="minus"></i></button></div>
+          <div id="joint-picker" class="joint-picker" role="group" aria-labelledby="pick-heading" hidden></div>
           <div id="canvas-note" class="canvas-note" role="status"></div>
         </div>
         <aside id="inspector" class="inspector" aria-label="Linkage editor" hidden></aside>

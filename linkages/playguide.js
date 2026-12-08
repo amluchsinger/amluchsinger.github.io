@@ -11,7 +11,7 @@ export function gestureHint(model, preset) {
   const domains = new Map(sites.map(n=>[n.id,n.domain]));
   if (preset === starterId && domains.get('A1') === 'a' && domains.get('A2') === 'a*' && domains.get('A3') === 'a') {
     const left=together('A1','A2'), right=together('A3','A2');
-    if (left && right) return 'Three sites meet. Pull either filled joint away to leave the other one bound.';
+    if (left && right) return 'Two dots share one ring. Pull either dot or its rod tip away to leave the other partner bound.';
     if (left || right) return 'One pair is bound. Drag the remaining filled joint onto it to exchange partners.';
     return 'Drag either filled joint toward the hollow one. Release when the pair lights up.';
   }

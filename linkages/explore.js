@@ -22,9 +22,8 @@ function signature(model) {
 }
 function showDrawing(model,groups) {
   const data = {...model,overlaps:compact(groups)};
-  const drawing = drawDiagram(data,600,235,cameraFor(data.nodes,600,235),{groups:data.overlaps})
-    .replaceAll('tabindex="0" role="button"','');
-  return '<svg aria-hidden="true" viewBox="0 0 600 235" class="xp-drawing">'+drawing+'</svg>';
+  const drawing = drawDiagram(data,600,235,cameraFor(data.nodes,600,235),{groups:data.overlaps,interactive:false});
+  return '<svg inert aria-hidden="true" focusable="false" viewBox="0 0 600 235" class="xp-drawing">'+drawing+'</svg>';
 }
 
 export function openExplorer(model,onLoad,initialTab) {
@@ -56,7 +55,7 @@ export function openExplorer(model,onLoad,initialTab) {
       '<button type="button" data-cmd="collapsed" aria-pressed="'+graphView+'">Collapsed graph</button></div>';
     const note = graphView ? 'Each vertex represents one overlap group or one separate joint. Lines are positive-length rods.' :
       frame?.fitted ? 'Open this pose in the workspace to drag its joints.' :
-      'Schematic · Joints keep their drawing positions. Green rings and dotted bridges mark current overlap groups.';
+      'Schematic · Each overlap group is shown at one location. Rod positions and lengths are illustrative.';
     return '<div class="xp-preview">'+buttons+(graph ? graph.svg : showDrawing(source,groups))+
       '<div class="xp-view-note">'+note+'</div><div class="xp-caption">'+esc(caption)+'</div>'+(graph ? graph.key : '')+'</div>';
   }

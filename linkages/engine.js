@@ -63,6 +63,9 @@ function partition(model, requested) {
   return [...buckets.values()];
 }
 
+// The diagram needs the same zero-length and overlap partition without a rigidity calculation.
+export { partition as overlapPartition };
+
 function membership(groups) {
   const result = new Map();
   groups.forEach((group, i) => group.forEach(id => result.set(id, i)));

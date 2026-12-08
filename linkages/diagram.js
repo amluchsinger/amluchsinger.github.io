@@ -1,3 +1,5 @@
+import { baseDomain, layoutSites } from './site-layout.js';
+
 // Each object stays in model coordinates. Projection uses a stable camera during a drag.
 export const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&': '&amp;',
@@ -50,8 +52,6 @@ function path(d, attrs) {
 function line(p, q, attrs) {
   return '<line x1="' + p.x + '" y1="' + p.y + '" x2="' + q.x + '" y2="' + q.y + '" ' + attrs + '/>';
 }
-const base = d => (d || '').replace(/\*$/, '');
-const symbol = d => (d || '').replace(/'/g, '′').replace(/\*$/, '∗');
 export function drawDiagram(model, width, height, camera, options = {}) {
   const {
     mini = false, move, selected, edgeSelected, edit = false, labels = true, snap, suggestion, eligible = []
@@ -63,74 +63,39 @@ export function drawDiagram(model, width, height, camera, options = {}) {
     px: (n.x - camera.x) * scale + width / 2,
     py: (n.y - camera.y) * scale + height / 2
   }));
-  const view = new Map(points.map(n => [n.id, {
-    x: n.px,
-    y: n.py,
-    node: n
-  }]));
-  // Fan coincident symbols around the common hinge. This makes each site's polarity and edit target visible.
-  const coincident = new Map();
-  for (const n of points) {
-    const key = Math.round(n.px * 10) + '/' + Math.round(n.py * 10);
-    if (!coincident.has(key)) coincident.set(key, []);
-    coincident.get(key).push(n);
-  }
-  const fans = [];
-  for (const cluster of coincident.values()) {
-    if (cluster.length < 2) continue;
-    const radius = mini ? 3 : Math.min(47, Math.max(15, cluster.length * 6));
-    cluster.forEach((n, i) => {
-      const angle = 2 * Math.PI * i / cluster.length - Math.PI / 2;
-      const pos = view.get(n.id);
-      pos.x += Math.cos(angle) * radius;
-      pos.y += Math.sin(angle) * radius;
-      fans.push(line({
-        x: n.px,
-        y: n.py
-      }, pos, 'stroke="#7796a5" stroke-width="' + (mini ? 1 : 2) + '"'));
-    });
-  }
-  const domains = [...new Set(points.filter(n => n.domain).map(n => base(n.domain)))].sort();
-  const tint = d => colors[Math.max(0, domains.indexOf(base(d))) % colors.length];
+  const { glyphs, links, view } = layoutSites(model, points, options.groups ?? model.overlaps, mini);
+  const domains = [...new Set(points.filter(n => n.domain).map(n => baseDomain(n.domain)))].sort();
+  const tint = d => colors[Math.max(0, domains.indexOf(baseDomain(d))) % colors.length];
   let out = '',
     contactTag = '';
+  const arms = [];
+  const armHandle = (p, q) => {
+    if (p.slot.nodes.length < 2 || !options.interactive || mini || edit) return;
+    const hx = q.rod.x - p.rod.x, hy = q.rod.y - p.rod.y;
+    const len = Math.hypot(hx, hy), end = Math.min(38, len * .4);
+    if (end <= 12) return;
+    const along = distance => ({ x: p.rod.x + hx * distance / len, y: p.rod.y + hy * distance / len });
+    arms.push(line(along(12), along(end), 'data-arm-joint="' + p.node.index +
+      '" class="graph-joint" aria-hidden="true" pointer-events="stroke" stroke="transparent" stroke-width="12"'));
+  };
   model.edges.forEach((edge, i) => {
-    const p = view.get(edge.a),
-      q = view.get(edge.b);
+    const p = view.get(edge.a), q = view.get(edge.b);
     if (!p || !q) return;
-    const zero = edge.length === 0;
-    const highlighted = edgeSelected === i;
-    const u = {
-        x: p.node.px,
-        y: p.node.py
-      },
-      v = {
-        x: q.node.px,
-        y: q.node.py
-      };
-    if (edit && !mini) out += line(u, v, 'stroke="transparent" stroke-width="18" data-edge="' + i + '" class="graph-edge"');
-    out += line(u, v, 'pointer-events="none" stroke="' + (highlighted ? '#cb7336' : zero ? '#5b9487' : '#4e667e') + '" stroke-width="' +
-      (mini ? (
-        zero ? 1 : 2.6) : zero ? 2 : 5.0) + '" stroke-linecap="round" ' + (zero ? 'stroke-dasharray="4 4"' : ''));
-    if (!mini && !zero) out += line(u, v,
-      'pointer-events="none" stroke="#aabac9" opacity=".7" stroke-width="1.1" stroke-linecap="round"');
+    if (edit && !mini) out += line(p.rod, q.rod, 'stroke="transparent" stroke-width="18" data-edge="' + i + '" class="graph-edge"');
+    if (edge.length === 0) return;
+    out += line(p.rod, q.rod, 'pointer-events="none" stroke="' + (edgeSelected === i ? '#cb7336' : '#4e667e') +
+      '" stroke-width="' + (mini ? 2.6 : 5) + '" stroke-linecap="round"');
+    if (!mini) out += line(p.rod, q.rod, 'pointer-events="none" stroke="#aabac9" opacity=".7" stroke-width="1.1" stroke-linecap="round"');
+    armHandle(p, q);
+    armHandle(q, p);
   });
-  for (const group of (options.groups || model.overlaps || [])) {
-    if (group.length < 2) continue;
-    const anchor = view.get(group[0]);
-    if (!anchor) continue;
-    for (const id of group.slice(1)) {
-      const next = view.get(id);
-      if (!next || Math.hypot(next.node.px - anchor.node.px, next.node.py - anchor.node.py) < 1) continue;
-      out += line(anchor, next, 'pointer-events="none" stroke="#4d8863" stroke-width="' + (mini ? 1.6 : 2.6) + '" stroke-dasharray="' + (
-        mini ?
-        '3 3' : '3 6') + '" stroke-linecap="round"');
-    }
-    if (!mini)
-      for (const id of group) {
-        const p = view.get(id);
-        if (p) out += circle(p.x, p.y, 12, 'fill="none" stroke="#759770" stroke-width="1.5" opacity=".86"');
-      }
+  for (const pos of view.values()) {
+    if (pos.schematic) out += line(pos.rod, pos, 'pointer-events="none" stroke="#6d8e8b" stroke-width="' +
+      (mini ? 1.2 : 2) + '" stroke-dasharray="3 4" stroke-linecap="round"');
+  }
+  for (const [a, b] of links) {
+    out += line(a, b, 'data-carrier-link="" pointer-events="none" stroke="#4e667e" stroke-width="' +
+      (mini ? 2.2 : 4) + '" stroke-linecap="round"');
   }
   if (move && !mini) {
     const u = view.get(move.a),
@@ -176,7 +141,7 @@ export function drawDiagram(model, width, height, camera, options = {}) {
         out += circle(pos.x, pos.y, 23, 'fill="#72d99f" fill-opacity=".16" stroke="#19835b" stroke-width="2.5"');
         out += circle(pos.x, pos.y, 29, 'fill="none" stroke="#51a77c" stroke-width="1.5"');
         out += '</g>';
-        // Place the cue outside both fanned handles and their label space.
+        // Place the cue outside the two sites and their labels.
         const minX = Math.min(pos.x, held.x),
           maxX = Math.max(pos.x, held.x);
         const minY = Math.min(pos.y, held.y),
@@ -190,43 +155,72 @@ export function drawDiagram(model, width, height, camera, options = {}) {
       }
     }
   }
-  out += fans.join('');
-  for (const n of points) {
-    const p = view.get(n.id),
-      x = p.x,
-      y = p.y,
-      d = n.domain,
-      star = d?.endsWith('*');
-    const selectedSite = selected === n.id || (!edit && move && (move.a === n.id || move.b === n.id));
-    const color = d ? tint(d) : '#4e647b';
-    const r = mini ? (d ? 3.6 : 2.7) : (d ? 8.8 : 6.2);
-    out += '<g ' + (mini ? '' : 'data-joint="' + n.index + '" tabindex="0" role="button" aria-label="Joint ' + esc(n.id) + (d ?
-      ', domain ' + esc(d) :
-      ', inert') + '" class="graph-joint"') + '>';
-    if (!mini) {
-      out += '<title>' + esc(n.id) + (d ? ' · ' + esc(d) : ' · inert hinge') + (n.pinned ? ' · pinned' : '') + '</title>';
-      out += circle(x, y, 18, 'fill="transparent"');
-      out += circle(x, y, selectedSite ? 16 : 14, 'class="focus-ring" fill="' + (selectedSite ? color : 'none') +
-        '" fill-opacity=".09" stroke="' +
-        color + '" stroke-opacity=".34" opacity="' + (selectedSite ? '1' : '0') + '" stroke-width="1"');
+  out += arms.join('');
+  const proxies = [], dotHandles = [];
+  const hitTargets = !mini && options.interactive !== false;
+  // Paint the opaque interior of a free ring over a passing free dot.
+  // Until the state actually binds them, their pixels must not form a bond.
+  const paintOrder = [...glyphs].sort((a, b) => Number(a.kind === 'open') - Number(b.kind === 'open'));
+  const neighbors = new Set(links.flat());
+  for (const slot of paintOrder) {
+    const x = slot.x, y = slot.y, color = slot.domain ? tint(slot.domain) : '#4e647b';
+    const ringR = mini ? 4.0 : 9.3, dotR = mini ? 2.1 : 5.1;
+    const stroke = mini ? 1.3 : 2.2;
+    const members = slot.nodes.map(n => n.index).sort((a,b) => a-b).join(' ');
+    const desc = slot.description + (slot.nodes.length > 1 ? '. Joints ' + slot.nodes.map(n => n.id).join(', ') : '');
+    out += '<g data-site-symbol="' + slot.kind + '" data-members="' + members +
+      '" pointer-events="none" aria-label="' + esc(desc) + '"><title>' + esc(desc) + '</title>';
+    if (slot.nodes.some(n => n.pinned)) {
+      out += path('M ' + (x-ringR-2) + ' ' + (y+ringR+6) + ' L ' + x + ' ' + (y+ringR-2) +
+        ' L ' + (x+ringR+2) + ' ' + (y+ringR+6) + ' Z', 'fill="#b3bdb3" stroke="#647b68"');
     }
-    if (n.pinned) out += path('M ' + (x - r - 2) + ' ' + (y + r + 6) + ' L ' + x + ' ' + (y + r - 2) + ' L ' + (x + r + 2) + ' ' + (y + r +
-        6) + ' Z',
-      'fill="#b3bdb3" stroke="#647b68"');
-    out += circle(x, y, r, 'fill="' + (d && !star ? color : '#fbfcfd') + '" stroke="' + color + '" stroke-width="' + (mini ? 1.7 : 2.8) +
-      '"');
-    if (!d) out += circle(x, y, mini ? 1 : 2, 'fill="#72879d"');
-    else if (!star && !mini) out += circle(x - 2, y - 2, 1.8, 'fill="#fff" opacity=".32"');
+    const ring = cx => circle(cx, y, ringR, 'data-site-ring="" fill="#fbfcfd" stroke="' + color + '" stroke-width="' + stroke + '"');
+    const dot = (cx, radius) => circle(cx, y, radius, 'data-site-dot="" fill="' + color + '"');
+    const twoDots = slot.solid.length === 2 && slot.open.length === 1;
+    const twoRings = slot.solid.length === 1 && slot.open.length === 2;
+    if (twoRings) {
+      out += ring(x - ringR * .3) + ring(x + ringR * .3);
+    } else if (slot.kind === 'open' || slot.kind === 'bound') {
+      out += ring(x);
+    }
+    if (twoDots) {
+      const r = ringR * .34, dx = ringR * .37;
+      slot.solid.forEach((node, i) => {
+        const cx = x + (i ? dx : -dx);
+        out += dot(cx, r);
+        if (hitTargets) dotHandles.push(circle(cx, y, r, 'data-dot-joint="' + node.index + '" data-members="' +
+          members + '" class="graph-joint" aria-hidden="true" fill="transparent" pointer-events="all"'));
+      });
+    } else if (slot.kind === 'filled' || slot.kind === 'bound') out += dot(x, twoRings ? dotR * .84 : dotR);
+    if (slot.kind === 'hinge') out += circle(x, y, mini ? 2.4 : 4.4, 'fill="#677c90" stroke="#4e647b" stroke-width="1"');
     out += '</g>';
+    if (!hitTargets) continue;
+    const selectedSite = slot.nodes.some(n => selected === n.id || (!edit && move && (move.a === n.id || move.b === n.id)));
+    // Preserve direct keyboard access to each original node while the mouse
+    // and touch share a single hit target for the entire composed symbol.
+    slot.nodes.forEach((node, i) => {
+      const representative = i === 0;
+      const hitRadius = neighbors.has(slot) ? 9.4 : 16;
+      const name = 'Joint ' + node.id + (node.domain ? ', domain ' + node.domain : ', inert') +
+        (node.pinned ? ', pinned' : '') + '. ' + desc;
+      let proxy = '<g data-joint="' + node.index + '" tabindex="0" role="button" data-center-x="' + x +
+        '" data-center-y="' + y + '" aria-label="' + esc(name) + '" class="graph-joint"><title>' + esc(name) + '</title>';
+      proxy += circle(x, y, hitRadius, 'fill="transparent" ' + (representative ? 'data-members="' + members +
+        '" pointer-events="all"' : 'pointer-events="none"'));
+      proxy += path('M ' + (x-8) + ' ' + (y-13) + ' h -5 v 5 M ' + (x+8) + ' ' + (y-13) +
+        ' h 5 v 5 M ' + (x-8) + ' ' + (y+13) + ' h -5 v -5 M ' + (x+8) + ' ' + (y+13) + ' h 5 v -5',
+        'class="focus-ring" pointer-events="none" fill="none" stroke="' + color + '" stroke-opacity=".7" opacity="' +
+        (selectedSite && representative ? 1 : 0) + '" stroke-width="1.5" stroke-linejoin="round"');
+      proxies.push(proxy + '</g>');
+    });
   }
+  out += proxies.join('') + dotHandles.join('');
   if (!mini && labels) {
     const boxes = [];
-    // Put labels in unoccupied space, with binding domains taking priority.
-    for (const n of [...points].sort((a, b) => Number(!!b.domain) - Number(!!a.domain))) {
-      if (!n.domain && !edit) continue;
-      const p = view.get(n.id),
-        text = n.domain ? symbol(n.domain) : n.id;
-      const w = Math.max(12, Math.min(120, text.length * (n.domain ? 10 : 7)));
+    for (const p of [...glyphs].sort((a, b) => Number(!!b.domain) - Number(!!a.domain))) {
+      if (!p.domain && !edit) continue;
+      const text = p.label || p.nodes[0].id;
+      const w = Math.max(12, Math.min(120, text.length * (p.domain ? 10 : 7)));
       const candidates = [
         [14, -13],
         [-w - 13, -13],
@@ -243,7 +237,7 @@ export function drawDiagram(model, width, height, camera, options = {}) {
           r = l + w,
           b = t + 18;
         let cost = 0;
-        for (const q of view.values())
+        for (const q of glyphs)
           if (q.x > l - 9 && q.x < r + 9 && q.y > t - 9 && q.y < b + 9) cost += 60;
         for (const box of boxes)
           if (l < box.r && box.l < r && t < box.b && box.t < b) cost += 80;
@@ -259,9 +253,8 @@ export function drawDiagram(model, width, height, camera, options = {}) {
       });
       out += '<text x="' + (p.x + dx) + '" y="' + (p.y + dy) +
         '" class="graph-label" stroke="#fbfcfd" stroke-width="4" paint-order="stroke" fill="' +
-        (n.domain ? tint(n.domain) : '#526658') + '" font-family="' + (n.domain ? 'Georgia, serif' : 'Arial, sans-serif') +
-        '" font-style="' + (n
-          .domain ? 'italic' : 'normal') + '" font-size="' + (n.domain ? 21 : 12) + '">' + esc(text) + '</text>';
+        (p.domain ? tint(p.domain) : '#526658') + '" font-family="' + (p.domain ? 'Georgia, serif' : 'Arial, sans-serif') +
+        '" font-style="' + (p.domain ? 'italic' : 'normal') + '" font-size="' + (p.domain ? 21 : 12) + '">' + esc(text) + '</text>';
     }
   }
   if (!points.length && !mini) {

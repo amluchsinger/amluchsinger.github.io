@@ -456,12 +456,42 @@ i[data-icon] svg {
   background: #4076ad
 }
 
-.key-bound {
-  background: #d6eee0;
-  border: 2px solid #267850 !important;
-  outline: 1px solid #89bf9d;
-  outline-offset: 2px
+.legend .key-bound {
+  position: relative;
+  width: 13px;
+  height: 13px;
 }
+.key-bound::after {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: #4076ad;
+}
+[data-arm-joint] {cursor: grab;}
+[data-arm-joint].inspect-arm {stroke: #2670af; stroke-opacity: .37;}
+.joint-picker {
+  position: absolute; z-index: 3; width: min(210px, calc(100% - 14px));
+  max-height: 65%; overflow-y: auto; padding: 5px 7px 7px;
+  background: #fff; color: var(--ink); border: 1px solid #acbed0;
+  border-radius: 9px; box-shadow: 0 4px 20px #203f642b;
+}
+.joint-picker[hidden] {display: none;}
+.pick-heading, .pick-options button {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.pick-heading {font-size: 13px; padding: 1px 4px 3px;}
+.pick-heading button {font-size: 20px; width: 32px; min-height: 32px;}
+.pick-options {display: grid; gap: 2px;}
+.pick-options button {
+  width: 100%; padding: 6px 9px; min-height: 36px; border-radius: 5px;
+  text-align: left; overflow-wrap: anywhere; font-size: 13px;
+}
+.pick-options button:hover, .pick-options button:focus-visible {background: #eaf2fb;}
+.pick-options small {color: #405c74;}
+@media (pointer: coarse) { .pick-options button {min-height: 44px;} }
+
 
 .bench-meta {
   gap: 12px;
