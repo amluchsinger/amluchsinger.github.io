@@ -131,3 +131,13 @@ test('passive contacts exclude off-canvas, already-near, and untouched pairs',()
   assert.equal(attempt(80,n=>n.id!=='B'),null);
   assert.equal(attempt(11,()=>true),null);
 });
+
+test('moving the unlabelled V hinge closes the a brace on the paper allosteric switch',()=>{
+  const m=opening('allostery'), probe=createSnapProbe(m,'V',{isVisible:()=>true});
+  const h={...site(m,'V')};
+  for(let step=1;step<=8;step++) probe.drag(m,h.x-step*3.83,h.y-step*9.24);
+  const contact=probe(m,18);
+  assert.ok(contact?.passive);
+  assert.deepEqual(contact.model.overlaps,[['A','A1']]);
+  assert.ok(assess(contact.model).metricRealized);
+});

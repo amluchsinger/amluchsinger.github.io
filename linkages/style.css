@@ -1065,3 +1065,9 @@ dialog::backdrop {
     display: none
   }
 }
+
+@media (max-width: 360px) {
+  .header-inner, .bench-actions { gap: 3px; }
+  .header-actions #library-btn { font-size: 0; gap: 0; width: 32px; }
+  .fit-action span { display: none; }
+}
